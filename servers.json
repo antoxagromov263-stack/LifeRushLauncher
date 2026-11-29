@@ -1,0 +1,20 @@
+{
+  "servers": [
+    {
+      "id": "main",
+      "name": "Life Rush | Основной",
+      "host": "127.0.0.1",
+      "port": 7777,
+      "description": "Основной игровой сервер",
+      "client_package": "com.example.gameclient"
+    },
+    {
+      "id": "test",
+      "name": "Life Rush | Тестовый",
+      "host": "127.0.0.1",
+      "port": 7778,
+      "description": "Тестовый сервер",
+      "client_package": "com.example.gameclient"
+    }
+  ]
+}
