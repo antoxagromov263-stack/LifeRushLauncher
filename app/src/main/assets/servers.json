@@ -1,0 +1,10 @@
+[
+  {
+    "name": "Server 1",
+    "address": "play.example.com"
+  },
+  {
+    "name": "Server 2",
+    "address": "mc.example.com"
+  }
+]
