@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
         d.setCornerRadius(radius);
-        d.setStroke(1, 0x557FFFFFFF);
+        d.setStroke(1, 0x55FFFFFF);
         return d;
     }
 
