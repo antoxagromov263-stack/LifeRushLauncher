@@ -10,6 +10,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends Activity {
@@ -17,7 +19,7 @@ public class MainActivity extends Activity {
     private EditText nickname;
     private TextView serverButton;
     private Server selectedServer;
-    private List<Server> servers;
+    private List<Server> servers = new ArrayList<>();
 
     private int dp(float value) {
         return (int) (value * getResources()
@@ -47,7 +49,6 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Скрываем верхнюю системную строку
         getWindow().setFlags(
             WindowManager.LayoutParams.FLAG_FULLSCREEN,
             WindowManager.LayoutParams.FLAG_FULLSCREEN
@@ -59,17 +60,9 @@ public class MainActivity extends Activity {
             View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
         );
 
-        // Загружаем серверы из JSON
-        servers = ServerRepository.getServers(this);
-
-        if (!servers.isEmpty()) {
-            selectedServer = servers.get(0);
-        }
-
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xFF151719);
 
-        // Поле ника
         LinearLayout nickBox = new LinearLayout(this);
         nickBox.setOrientation(LinearLayout.VERTICAL);
         nickBox.setPadding(dp(14), dp(8), dp(14), dp(8));
@@ -90,10 +83,9 @@ public class MainActivity extends Activity {
         nickname.setTextSize(15);
         nickname.setPadding(0, 0, 0, 0);
         nickname.setBackgroundColor(Color.TRANSPARENT);
+
         nickBox.addView(nickname,
-            new LinearLayout.LayoutParams(
-                -1, dp(36)
-            )
+            new LinearLayout.LayoutParams(-1, dp(36))
         );
 
         FrameLayout.LayoutParams np =
@@ -105,7 +97,6 @@ public class MainActivity extends Activity {
         np.setMargins(dp(24), dp(42), 0, 0);
         root.addView(nickBox, np);
 
-        // Социальные сети внизу слева
         LinearLayout socials = new LinearLayout(this);
         socials.setOrientation(LinearLayout.HORIZONTAL);
         socials.setGravity(Gravity.CENTER);
@@ -134,13 +125,9 @@ public class MainActivity extends Activity {
                 Gravity.LEFT | Gravity.BOTTOM
             );
 
-        socialParams.setMargins(
-            dp(24), 0, 0, dp(24)
-        );
-
+        socialParams.setMargins( dp(24), 0, 0, dp(24));
         root.addView(socials, socialParams);
 
-        // Логотип по центру
         LinearLayout logo = new LinearLayout(this);
         logo.setOrientation(LinearLayout.VERTICAL);
         logo.setGravity(Gravity.CENTER);
@@ -162,22 +149,13 @@ public class MainActivity extends Activity {
 
         lp.leftMargin = dp(100);
         lp.rightMargin = dp(245);
-
         root.addView(logo, lp);
 
-        // Правая нижняя панель
         LinearLayout controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.VERTICAL);
         controls.setGravity(Gravity.CENTER);
 
-        // Серая плашка выбора сервера
-        serverButton = makeText(
-            selectedServer == null
-                ? "ВЫБРАТЬ СЕРВЕР  ▼"
-                : selectedServer.getName() + "  ▼",
-            14
-        );
-
+        serverButton = makeText("ЗАГРУЗКА СЕРВЕРОВ...", 14);
         serverButton.setTypeface(null, Typeface.BOLD);
         serverButton.setBackground(
             shape(0xCC45494D, 16, 0x66FFFFFF)
@@ -193,7 +171,6 @@ public class MainActivity extends Activity {
 
         serverButton.setOnClickListener(v -> showServers());
 
-        // Стеклянная кнопка ИГРАТЬ
         TextView play = makeText("▶  ИГРАТЬ", 19);
         play.setTypeface(null, Typeface.BOLD);
 
@@ -232,7 +209,7 @@ public class MainActivity extends Activity {
             if (selectedServer == null) {
                 Toast.makeText(
                     this,
-                    "Выберите сервер",
+                    "Сервер не выбран",
                     Toast.LENGTH_SHORT
                 ).show();
                 return;
@@ -256,14 +233,48 @@ public class MainActivity extends Activity {
         root.addView(controls, cp);
 
         setContentView(root);
+
+        loadServerList();
+    }
+
+    private void loadServerList() {
+        serverButton.setText("ЗАГРУЗКА СЕРВЕРОВ...");
+
+        ServerRepository.loadServers(loadedServers -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+
+            if (loadedServers.isEmpty()) {
+                serverButton.setText("СЕРВЕРЫ НЕ ЗАГРУЖЕНЫ");
+                Toast.makeText(
+                    this,
+                    "Не удалось загрузить список серверов",
+                    Toast.LENGTH_LONG
+                ).show();
+                return;
+            }
+
+            servers = loadedServers;
+            selectedServer = servers.get(0);
+
+            serverButton.setText(
+                selectedServer.getName() + "  ▼"
+            );
+
+            Toast.makeText(
+                this,
+                "Список серверов загружен",
+                Toast.LENGTH_SHORT
+            ).show();
+        });
     }
 
     private void showServers() {
-
         if (servers.isEmpty()) {
             Toast.makeText(
                 this,
-                "Список серверов пуст",
+                "Список серверов пока пуст",
                 Toast.LENGTH_SHORT
             ).show();
             return;
@@ -297,4 +308,4 @@ public class MainActivity extends Activity {
             );
         }
     }
-            }
+}
