@@ -19,7 +19,7 @@ import java.util.concurrent.Executors;
 public class ServerRepository {
 
     private static final String SERVERS_URL =
-        "https://example.com/servers.json";
+        https://raw.githubusercontent.com/antoxagromov263-stack/LifeRushLauncher/main/servers.json;
 
     private static final ExecutorService executor =
         Executors.newSingleThreadExecutor();
