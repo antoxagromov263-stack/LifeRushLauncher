@@ -30,7 +30,6 @@ public class MainActivity extends Activity {
 
     private EditText nickname;
     private TextView serverButton;
-    private TextView installButton;
     private FrameLayout root;
     private ImageView backgroundImage;
     private ImageView logoImage;
@@ -38,6 +37,7 @@ public class MainActivity extends Activity {
     private List<Server> servers = new ArrayList<>();
     private TextView dataStatus;
     private TextView dataChooseButton;
+    private TextView enterGameButton;
     private ProgressBar dataProgress;
     private TextView assetStatus;
     private LinearLayout assetGallery;
@@ -294,15 +294,15 @@ public class MainActivity extends Activity {
                 : "УСТАНОВИТЬ ИГРОВЫЕ ФАЙЛЫ");
         dataChooseButton.setOnClickListener(v -> chooseGameFolder());
 
-        TextView enterGame = makeText("ЗАПУСТИТЬ ИГРУ  ▶", 16);
-        enterGame.setTypeface(null, Typeface.BOLD);
-        enterGame.setBackground(shape(0xFF168B60, 16, 0xCCFFFFFF));
+        enterGameButton = makeText("ЗАПУСТИТЬ ИГРУ  ▶", 16);
+        enterGameButton.setTypeface(null, Typeface.BOLD);
+        enterGameButton.setBackground(shape(0xFF168B60, 16, 0xCCFFFFFF));
         LinearLayout.LayoutParams enterParams = new LinearLayout.LayoutParams(dp(300), dp(52));
         enterParams.topMargin = dp(10);
-        panel.addView(enterGame, enterParams);
-        enterGame.setEnabled(GameDataInstaller.isInstalled(this));
-        enterGame.setAlpha(enterGame.isEnabled() ? 1f : 0.45f);
-        enterGame.setOnClickListener(v -> launchGame());
+        panel.addView(enterGameButton, enterParams);
+        enterGameButton.setEnabled(GameDataInstaller.isInstalled(this));
+        enterGameButton.setAlpha(enterGameButton.isEnabled() ? 1f : 0.45f);
+        enterGameButton.setOnClickListener(v -> launchGame());
 
         TextView back = makeText("НАЗАД В ЛАУНЧЕР", 12);
         back.setTextColor(0xFFCED8D4);
@@ -454,6 +454,10 @@ public class MainActivity extends Activity {
                     dataChooseButton.setText(installed ? "ФАЙЛЫ УСТАНОВЛЕНЫ ✓" : "ПОВТОРИТЬ ВЫБОР ПАПКИ");
                 }
                 if (dataStatus != null) dataStatus.setText(message);
+                if (enterGameButton != null) {
+                    enterGameButton.setEnabled(installed);
+                    enterGameButton.setAlpha(installed ? 1f : 0.45f);
+                }
                 new AlertDialog.Builder(this)
                         .setTitle(installed ? "УСТАНОВКА ЗАВЕРШЕНА" : "НЕ УДАЛОСЬ ПРОВЕРИТЬ ФАЙЛЫ")
                         .setMessage(message)
