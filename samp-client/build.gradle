@@ -54,6 +54,17 @@ def normalizeClientHeaderCase = tasks.register('normalizeClientHeaderCase') {
         if (!expectedHeader.exists()) {
             throw new GradleException("Missing upstream player tab header: " + actualHeader)
         }
+
+        // Another upstream include uses RGBA.h while the tracked file is rgba.h.
+        def gameDir = file('../client/sa-mp-mobile/app/src/main/cpp/samp/game')
+        def rgbaSource = new File(gameDir, 'rgba.h')
+        def rgbaExpected = new File(gameDir, 'RGBA.h')
+        if (!rgbaExpected.exists() && rgbaSource.exists()) {
+            rgbaExpected.bytes = rgbaSource.bytes
+        }
+        if (!rgbaExpected.exists()) {
+            throw new GradleException("Missing upstream RGBA header: " + rgbaSource)
+        }
     }
 }
 
