@@ -53,6 +53,10 @@ grep -Fq 'data/handling.cfg' app/src/main/java/com/example/liferushlauncher/Game
 grep -Fq 'Intent.ACTION_OPEN_DOCUMENT_TREE' app/src/main/java/com/example/liferushlauncher/MainActivity.java
 grep -Fq 'launcher_logo.img' app/src/main/java/com/example/liferushlauncher/MainActivity.java
 grep -Fq 'launcher_background.img' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'private void showDataScreen()' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'dataProgress.setVisibility(View.VISIBLE)' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+test -f app/src/main/res/drawable/ic_launcher.xml
+grep -Fq 'android:icon="@drawable/ic_launcher"' app/src/main/AndroidManifest.xml
 grep -Fq ":samp-client" settings.gradle
 grep -Fq "project(':samp-client')" app/build.gradle
 grep -Fq "minSdk 26" app/build.gradle
