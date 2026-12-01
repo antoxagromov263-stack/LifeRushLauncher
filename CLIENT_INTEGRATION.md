@@ -27,8 +27,8 @@ The upstream repository contains an MIT license with the copyright notice `Copyr
 
 - The upstream project is linked as a pinned Git submodule at `client/sa-mp-mobile`.
 - GitHub Actions checks out submodules recursively.
-- A CI audit script checks that the expected upstream revision and MIT license are present, and that upstream signing material has not been copied into the LifeRush app module.
-- The launcher-only Android build completed successfully in GitHub Actions for commit `3b22aadb14c1c17c49cf56f8f2ba5c1d72e16c6e`. This verifies the existing LifeRush app build, **not** the imported native game client.
+- The CI audit now verifies the pinned upstream revision and MIT license, the `SAMP → GTASA → WarMedia` Java entry chain, native CMake targets/link dependencies, both ABI-specific GTA engine and BASS libraries, and the separation of upstream signing material from the LifeRush app module.
+- The launcher-only Android build completed successfully in GitHub Actions for commit `db0ea600d30a44be163d473ac901615f6dc88188`. This verifies the existing LifeRush app build, **not** the imported native game client. The expanded native-dependency audit has been committed separately and is awaiting its own CI result.
 
 ## Remaining integration work
 
