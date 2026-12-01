@@ -28,4 +28,6 @@ The repository contains an MIT license with the copyright notice `Copyright (c) 
 
 ## Current status
 
-This file records the initial compatibility and licensing audit only. No upstream game-client source, proprietary game assets, or native libraries have been copied into LifeRush yet. The PLAY button is not yet a working game launch.
+The upstream repository is now linked inside this repository as a pinned Git submodule at `client/sa-mp-mobile`, using commit `3bb3b7636a426daba684c3fd3cde9d1faf60e7de`. `.gitmodules` records the upstream URL, and the GitHub Actions checkout now initializes submodules for this branch. This makes the complete upstream project available alongside LifeRush without duplicating its 200+ MB asset tree.
+
+This is source import via submodule, not yet a merged Android module. The existing LifeRush APK build does not compile or launch the submodule. The PLAY button remains unchanged until the client module, engine dependencies, and game-data handling are ported and verified.
