@@ -37,8 +37,14 @@ grep -Fq "minSdk 26" app/build.gradle
 grep -Fq "sa-mp-mobile/app/src/main/cpp/CMakeLists.txt" samp-client/build.gradle
 test -f "$CLIENT_DIR/app/src/main/cpp/samp/voice_new/Network.h"
 grep -Fq "replace('../vendor/RakNet/', '../vendor/raknet/')" samp-client/build.gradle
-if grep -Fq "into raknetExpectedDir" samp-client/build.gradle; then
-  echo "Do not duplicate the RakNet source tree: CMake globbing would compile duplicate symbols."
+
+# The upstream ShadowHook binary must be filtered into a generated JNI folder;
+# the Maven AAR remains the single packaged provider of libshadowhook.so.
+grep -Fq "prepareClientJniLibs" samp-client/build.gradle
+grep -Fq "exclude '**/libshadowhook.so'" samp-client/build.gradle
+grep -Fq "generated/filteredJniLibs" samp-client/build.gradle
+if grep -Fq "jniLibs.srcDirs = ['../client/sa-mp-mobile/app/src/main/jniLibs']" samp-client/build.gradle; then
+  echo "Do not feed the unfiltered upstream JNI directory directly to Android packaging."
   exit 1
 fi
 
