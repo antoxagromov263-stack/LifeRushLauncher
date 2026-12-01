@@ -24,6 +24,14 @@ android {
         prefab true
     }
 
+    // The native CMake target also stages ShadowHook into this library's AAR.
+    // Keep the Maven AAR as the sole packaged provider for the consuming app.
+    packaging {
+        jniLibs {
+            excludes += ['**/libshadowhook.so']
+        }
+    }
+
     sourceSets {
         main {
             // Use a generated filtered copy: Android's jniLibs source-set
