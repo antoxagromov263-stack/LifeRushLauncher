@@ -9,9 +9,25 @@ grep -Fq "https://github.com/blazervng/gta-2.10.git" .gitmodules
 
 test -f "$CLIENT_DIR/LICENSE"
 grep -Fq "Copyright (c) 2025 kuzia15" "$CLIENT_DIR/LICENSE"
-test -f "$CLIENT_DIR/app/build.gradle"
-test -f "$CLIENT_DIR/app/src/main/AndroidManifest.xml"
+
+# Java entry chain and native build declarations required for a real client.
+test -f "$CLIENT_DIR/app/src/main/java/com/samp/mobile/game/SAMP.java"
+test -f "$CLIENT_DIR/app/src/main/java/com/samp/mobile/game/GTASA.java"
+test -f "$CLIENT_DIR/app/src/main/java/com/wardrumstudios/utils/WarMedia.java"
 test -f "$CLIENT_DIR/app/src/main/cpp/CMakeLists.txt"
+test -f "$CLIENT_DIR/app/src/main/cpp/samp/CMakeLists.txt"
+
+grep -Fq 'System.loadLibrary("GTASA")' "$CLIENT_DIR/app/src/main/java/com/samp/mobile/game/GTASA.java"
+grep -Fq 'System.loadLibrary("bass")' "$CLIENT_DIR/app/src/main/java/com/samp/mobile/game/GTASA.java"
+grep -Fq 'System.loadLibrary("samp")' "$CLIENT_DIR/app/src/main/java/com/samp/mobile/game/GTASA.java"
+grep -Fq 'add_library(samp SHARED' "$CLIENT_DIR/app/src/main/cpp/samp/CMakeLists.txt"
+grep -Fq 'opus shadowhook' "$CLIENT_DIR/app/src/main/cpp/samp/CMakeLists.txt"
+
+# Verify both supported ABIs have the GTA engine and BASS native dependency.
+for abi in arm64-v8a armeabi-v7a; do
+  test -f "$CLIENT_DIR/app/src/main/jniLibs/$abi/libGTASA.so"
+  test -f "$CLIENT_DIR/app/src/main/cpp/samp/vendor/bass/libs/$abi/libbass.so"
+done
 
 ACTUAL_COMMIT="$(git -C "$CLIENT_DIR" rev-parse HEAD)"
 if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
@@ -26,4 +42,4 @@ if grep -Eq 'storePassword|keyPassword|storeFile' app/build.gradle; then
   exit 1
 fi
 
-echo "Client source pin, license, native project markers and signing boundary: OK"
+echo "Client pin, license, Java entry chain, ABI native dependencies and signing boundary: OK"
