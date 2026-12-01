@@ -95,3 +95,16 @@ if grep -Eq 'storePassword|keyPassword|storeFile' app/build.gradle; then
 fi
 
 echo "Client pin, license, Java game sources/resources, PLAY entry point, ABI native dependencies and signing boundary: OK"
+
+# Launcher home is intentionally clean: Play opens the dedicated setup/game screen.
+grep -Fq 'play.setOnClickListener(v -> showDataScreen())' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'private void showDataScreen()' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'enterGameButton.setOnClickListener(v -> launchGame())' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+if grep -Fq 'customize.setOnClickListener' app/src/main/java/com/example/liferushlauncher/MainActivity.java; then
+  echo "Launcher home must not expose the appearance/customization button."
+  exit 1
+fi
+if grep -Fq 'installButton.setOnClickListener' app/src/main/java/com/example/liferushlauncher/MainActivity.java; then
+  echo "Game installation must only be available from the Play second screen."
+  exit 1
+fi
