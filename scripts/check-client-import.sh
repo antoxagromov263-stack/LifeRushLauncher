@@ -34,7 +34,7 @@ test -f samp-client/src/main/AndroidManifest.xml
 grep -Fq "namespace 'com.samp.mobile'" samp-client/build.gradle
 grep -Fq "generated/clientJava" samp-client/build.gradle
 grep -Fq "prepareClientJavaSources" samp-client/build.gradle
-grep -Fq "taskName.contains('extractannotations')" samp-client/build.gradle
+grep -Fq "taskName.contains('extract') && taskName.contains('annotations')" samp-client/build.gradle
 grep -Fq "com/samp/mobile/game/**" samp-client/build.gradle
 grep -Fq "com/nvidia/devtech/**" samp-client/build.gradle
 grep -Fq "com/wardrumstudios/utils/**" samp-client/build.gradle
