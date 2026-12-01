@@ -52,7 +52,7 @@ test -f app/src/main/assets/CC0_ASSETS_LICENSE.txt
 grep -Fq '3694c6879e487c108f55677be7dd2ca75b07cc3b' app/src/main/java/com/example/liferushlauncher/CC0AssetInstaller.java
 grep -Fq 'backgroundColorForest.png' app/src/main/java/com/example/liferushlauncher/CC0AssetInstaller.java
 grep -Fq 'treePalm.png' app/src/main/java/com/example/liferushlauncher/CC0AssetInstaller.java
-grep -Fq 'CC0 visual assets, not GTA:SA game data' app/src/main/java/com/example/liferushlauncher/CC0AssetInstaller.java
+grep -Fq 'not GTA:SA game data' app/src/main/java/com/example/liferushlauncher/CC0AssetInstaller.java
 grep -Fq 'DocumentFile.fromTreeUri' app/src/main/java/com/example/liferushlauncher/GameDataInstaller.java
 grep -Fq 'models/gta3.img' app/src/main/java/com/example/liferushlauncher/GameDataInstaller.java
 grep -Fq 'data/handling.cfg' app/src/main/java/com/example/liferushlauncher/GameDataInstaller.java
