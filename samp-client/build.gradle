@@ -38,6 +38,33 @@ android {
     }
 }
 
+/*
+ * The pinned upstream source includes playerTabList.h in gui.h, while the
+ * committed file is named playertablist.h. Android CI runs on Linux, so
+ * normalize that filename before CMake configures either ABI.
+ */
+def normalizeClientHeaderCase = tasks.register('normalizeClientHeaderCase') {
+    doLast {
+        def guiDir = file('../client/sa-mp-mobile/app/src/main/cpp/samp/gui/samp_widgets')
+        def actualHeader = new File(guiDir, 'playertablist.h')
+        def expectedHeader = new File(guiDir, 'playerTabList.h')
+        if (!expectedHeader.exists() && actualHeader.exists()) {
+            expectedHeader.bytes = actualHeader.bytes
+        }
+        if (!expectedHeader.exists()) {
+            throw new GradleException("Missing upstream player tab header: " + actualHeader)
+        }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name.toLowerCase().contains('configurecmake') ||
+        task.name.toLowerCase().contains('buildcmake') ||
+        task.name.toLowerCase().contains('externalnativebuild')) {
+        task.dependsOn(normalizeClientHeaderCase)
+    }
+}
+
 dependencies {
     implementation 'com.bytedance.android:shadowhook:1.0.9'
 }
