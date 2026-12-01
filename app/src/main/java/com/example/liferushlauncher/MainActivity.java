@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     private TextView dataChooseButton;
     private ProgressBar dataProgress;
     private TextView assetStatus;
+    private LinearLayout assetGallery;
 
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
@@ -293,6 +294,20 @@ public class MainActivity extends Activity {
         assetParams.topMargin = dp(6);
         panel.addView(assetStatus, assetParams);
 
+        assetGallery = new LinearLayout(this);
+        assetGallery.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams galleryParams = new LinearLayout.LayoutParams(-1, dp(68));
+        galleryParams.topMargin = dp(8);
+        panel.addView(assetGallery, galleryParams);
+        for (int i = 0; i < 3; i++) {
+            ImageView preview = new ImageView(this);
+            preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(dp(64), dp(64));
+            previewParams.leftMargin = dp(8);
+            previewParams.rightMargin = dp(8);
+            assetGallery.addView(preview, previewParams);
+        }
+
         dataChooseButton = makeText("ВЫБРАТЬ ПАПКУ С ФАЙЛАМИ", 14);
         dataChooseButton.setTypeface(null, Typeface.BOLD);
         dataChooseButton.setBackground(shape(0xFF168B60, 16, 0xCCFFFFFF));
@@ -323,6 +338,14 @@ public class MainActivity extends Activity {
             if (customBackground == null) {
                 Bitmap downloaded = decodeScaledImage(backgroundFile);
                 if (downloaded != null) bg.setImageBitmap(downloaded);
+            }
+            if (assetGallery != null) {
+                String[] names = {"house1.png", "treePalm.png", "cloud1.png"};
+                for (int i = 0; i < assetGallery.getChildCount(); i++) {
+                    File art = new File(new File(getFilesDir(), "cc0-assets"), names[i]);
+                    Bitmap bitmap = decodeScaledImage(art);
+                    if (bitmap != null) ((ImageView) assetGallery.getChildAt(i)).setImageBitmap(bitmap);
+                }
             }
         });
     }
