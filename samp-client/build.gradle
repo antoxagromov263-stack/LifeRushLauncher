@@ -26,12 +26,10 @@ android {
 
     sourceSets {
         main {
-            jniLibs {
-                srcDirs = ['../client/sa-mp-mobile/app/src/main/jniLibs']
-                // ShadowHook is also supplied by the Maven prefab dependency below.
-                // Exclude the upstream prebuilt copy to avoid duplicate .so entries.
-                exclude '**/libshadowhook.so'
-            }
+            // Use a generated filtered copy: Android's jniLibs source-set
+            // exclude did not prevent the upstream ShadowHook .so from being
+            // passed to the app merge task alongside the Maven AAR copy.
+            jniLibs.srcDirs = [layout.buildDirectory.dir('generated/filteredJniLibs')]
         }
     }
 
@@ -41,6 +39,18 @@ android {
             version '3.22.1'
         }
     }
+}
+
+/*
+ * Filter the upstream prebuilt JNI folder before Android's merge task.
+ * ShadowHook is supplied by the Maven prefab dependency, so retain every
+ * other upstream native library and omit only its duplicate prebuilt .so.
+ */
+def prepareClientJniLibs = tasks.register('prepareClientJniLibs', Sync) {
+    from('../client/sa-mp-mobile/app/src/main/jniLibs') {
+        exclude '**/libshadowhook.so'
+    }
+    into(layout.buildDirectory.dir('generated/filteredJniLibs'))
 }
 
 /*
@@ -91,10 +101,15 @@ def normalizeClientHeaderCase = tasks.register('normalizeClientHeaderCase') {
 }
 
 tasks.configureEach { task ->
-    if (task.name.toLowerCase().contains('configurecmake') ||
-        task.name.toLowerCase().contains('buildcmake') ||
-        task.name.toLowerCase().contains('externalnativebuild')) {
+    def taskName = task.name.toLowerCase()
+    if (taskName.contains('configurecmake') ||
+        taskName.contains('buildcmake') ||
+        taskName.contains('externalnativebuild')) {
         task.dependsOn(normalizeClientHeaderCase)
+    }
+    if (taskName.contains('mergedebugjnilibfolders') ||
+        taskName.contains('mergereleasejnilibfolders')) {
+        task.dependsOn(prepareClientJniLibs)
     }
 }
 
