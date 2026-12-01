@@ -19,7 +19,7 @@ import java.util.concurrent.Executors;
 public class ServerRepository {
 
     private static final String SERVERS_URL =
-        "https://raw.githubusercontent.com/antoxagromov263-stack/LifeRushLauncher/main/servers.json";
+        "https://raw.githubusercontent.com/antoxagromov263-stack/LifeRushLauncher/crmp-client-integration/app/src/main/assets/servers.json";
 
     private static final ExecutorService executor =
         Executors.newSingleThreadExecutor();
@@ -36,47 +36,55 @@ public class ServerRepository {
             try {
                 URL url = new URL(SERVERS_URL);
                 connection = (HttpURLConnection) url.openConnection();
-
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(10000);
                 connection.setReadTimeout(10000);
 
-                int responseCode = connection.getResponseCode();
-
-                if (responseCode == HttpURLConnection.HTTP_OK) {
+                if (connection.getResponseCode() == HttpURLConnection.HTTP_OK) {
                     StringBuilder json = new StringBuilder();
 
-                    try (BufferedReader reader =
-                             new BufferedReader(
-                                 new InputStreamReader(
-                                     connection.getInputStream(),
-                                     StandardCharsets.UTF_8
-                                 )
-                             )) {
-
+                    try (BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(
+                                connection.getInputStream(),
+                                StandardCharsets.UTF_8))) {
                         String line;
-
                         while ((line = reader.readLine()) != null) {
                             json.append(line);
                         }
                     }
 
-                    JSONObject root = new JSONObject(json.toString());
-                    JSONArray array = root.getJSONArray("servers");
+                    String payload = json.toString().trim();
+                    JSONArray array;
+
+                    if (payload.startsWith("[")) {
+                        array = new JSONArray(payload);
+                    } else {
+                        JSONObject root = new JSONObject(payload);
+                        array = root.getJSONArray("servers");
+                    }
 
                     for (int i = 0; i < array.length(); i++) {
-                        JSONObject object = array.getJSONObject(i);
+                        JSONObject object = array.optJSONObject(i);
+                        if (object == null) {
+                            continue;
+                        }
 
-                        String name = object.getString("name");
-                        String address = object.getString("address");
+                        String name = object.optString("name", "").trim();
+                        String address = object.optString("address", "").trim();
 
-                        if (!name.trim().isEmpty()
-                                && !address.trim().isEmpty()) {
+                        if (address.isEmpty()) {
+                            String host = object.optString("host", "").trim();
+                            int port = object.optInt("port", 0);
+                            if (!host.isEmpty()) {
+                                address = port > 0 ? host + ":" + port : host;
+                            }
+                        }
+
+                        if (!name.isEmpty() && !address.isEmpty()) {
                             servers.add(new Server(name, address));
                         }
                     }
                 }
-
             } catch (Exception e) {
                 e.printStackTrace();
             } finally {
@@ -86,7 +94,6 @@ public class ServerRepository {
             }
 
             List<Server> result = servers;
-
             new Handler(Looper.getMainLooper()).post(
                 () -> callback.onLoaded(result)
             );
