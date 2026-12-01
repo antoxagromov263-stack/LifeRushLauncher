@@ -43,6 +43,7 @@ grep -Fq "replace('../vendor/RakNet/', '../vendor/raknet/')" samp-client/build.g
 grep -Fq "prepareClientJniLibs" samp-client/build.gradle
 grep -Fq "exclude '**/libshadowhook.so'" samp-client/build.gradle
 grep -Fq "generated/filteredJniLibs" samp-client/build.gradle
+grep -Fq "excludes += ['**/libshadowhook.so']" samp-client/build.gradle
 if grep -Fq "jniLibs.srcDirs = ['../client/sa-mp-mobile/app/src/main/jniLibs']" samp-client/build.gradle; then
   echo "Do not feed the unfiltered upstream JNI directory directly to Android packaging."
   exit 1
