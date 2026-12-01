@@ -65,6 +65,22 @@ def normalizeClientHeaderCase = tasks.register('normalizeClientHeaderCase') {
         if (!rgbaExpected.exists()) {
             throw new GradleException("Missing upstream RGBA header: " + rgbaSource)
         }
+
+        // Network.h refers to vendor/RakNet, but upstream tracks the directory
+        // as vendor/raknet. Create a case-correct copy for Linux builds.
+        def vendorDir = new File(gameDir, '../vendor')
+        def raknetSourceDir = new File(vendorDir, 'raknet')
+        def raknetExpectedDir = new File(vendorDir, 'RakNet')
+        if (!raknetExpectedDir.exists() && raknetSourceDir.exists()) {
+            project.copy {
+                from raknetSourceDir
+                into raknetExpectedDir
+            }
+        }
+        def bitStreamExpected = new File(raknetExpectedDir, 'BitStream.h')
+        if (!bitStreamExpected.exists()) {
+            throw new GradleException("Missing upstream RakNet header: " + bitStreamExpected)
+        }
     }
 }
 
