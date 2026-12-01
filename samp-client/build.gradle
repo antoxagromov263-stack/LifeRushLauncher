@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.liferush.sampclient'
+    namespace 'com.samp.mobile'
     compileSdk 35
 
     defaultConfig {
@@ -34,6 +34,17 @@ android {
 
     sourceSets {
         main {
+            // Compile the upstream game runtime and its UI classes inside this
+            // library so the launcher can start the real SAMP Activity.
+            java.srcDir '../client/sa-mp-mobile/app/src/main/java'
+            java.include 'com/example/liferushlauncher/**'
+            java.include 'com/nvidia/devtech/**'
+            java.include 'com/samp/mobile/game/**'
+            java.include 'com/samp/mobile/launcher/other/CustomRecyclerView.java'
+            java.include 'com/samp/mobile/launcher/other/Util.java'
+            java.include 'com/wardrumstudios/utils/**'
+            res.srcDir '../client/sa-mp-mobile/app/src/main/res'
+
             // Use a generated filtered copy: Android's jniLibs source-set
             // exclude did not prevent the upstream ShadowHook .so from being
             // passed to the app merge task alongside the Maven AAR copy.
