@@ -5,7 +5,8 @@
 
     <application
         android:theme="@style/AppTheme"
-        android:label="Life Rush Launcher">
+        android:label="Life Rush Launcher"
+        android:icon="@drawable/ic_launcher">
 
         <activity
             android:name=".MainActivity"
