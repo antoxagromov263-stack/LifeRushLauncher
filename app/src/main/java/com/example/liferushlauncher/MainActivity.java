@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private TextView dataStatus;
     private TextView dataChooseButton;
     private ProgressBar dataProgress;
+    private TextView assetStatus;
 
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
@@ -246,6 +247,10 @@ public class MainActivity extends Activity {
         bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         Bitmap customBackground = decodeScaledImage(new File(getFilesDir(), "launcher_background.img"));
         if (customBackground != null) bg.setImageBitmap(customBackground);
+        else {
+            Bitmap freeBackground = decodeScaledImage(CC0AssetInstaller.getBackground(this));
+            if (freeBackground != null) bg.setImageBitmap(freeBackground);
+        }
         screen.addView(bg, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout panel = new LinearLayout(this);
@@ -282,6 +287,12 @@ public class MainActivity extends Activity {
         statusParams.topMargin = dp(12);
         panel.addView(dataStatus, statusParams);
 
+        assetStatus = makeText("Подготовка бесплатного оформления…", 10);
+        assetStatus.setTextColor(0xFF9FB8AE);
+        LinearLayout.LayoutParams assetParams = new LinearLayout.LayoutParams(-1, -2);
+        assetParams.topMargin = dp(6);
+        panel.addView(assetStatus, assetParams);
+
         dataChooseButton = makeText("ВЫБРАТЬ ПАПКУ С ФАЙЛАМИ", 14);
         dataChooseButton.setTypeface(null, Typeface.BOLD);
         dataChooseButton.setBackground(shape(0xFF168B60, 16, 0xCCFFFFFF));
@@ -299,6 +310,21 @@ public class MainActivity extends Activity {
 
         screen.addView(panel, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         setContentView(screen);
+
+        dataProgress.setVisibility(View.VISIBLE);
+        CC0AssetInstaller.ensureInstalled(this, (success, backgroundFile, message) -> {
+            if (isFinishing() || isDestroyed()) return;
+            dataProgress.setVisibility(View.GONE);
+            if (assetStatus != null) {
+                assetStatus.setText(success
+                        ? "Бесплатные CC0-ассеты Kenney загружены"
+                        : "Не удалось загрузить CC0-оформление: " + message);
+            }
+            if (customBackground == null) {
+                Bitmap downloaded = decodeScaledImage(backgroundFile);
+                if (downloaded != null) bg.setImageBitmap(downloaded);
+            }
+        });
     }
 
     private void showAppearanceOptions() {
