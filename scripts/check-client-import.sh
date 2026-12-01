@@ -38,6 +38,8 @@ grep -Fq "com/samp/mobile/game/**" samp-client/build.gradle
 grep -Fq "com/nvidia/devtech/**" samp-client/build.gradle
 grep -Fq "com/wardrumstudios/utils/**" samp-client/build.gradle
 grep -Fq "res.srcDir '../client/sa-mp-mobile/app/src/main/res'" samp-client/build.gradle
+grep -Fq "com.intuit.sdp:sdp-android:1.1.1" samp-client/build.gradle
+grep -Fq "com.intuit.ssp:ssp-android:1.1.1" samp-client/build.gradle
 grep -Fq 'com.samp.mobile.game.SAMP' samp-client/src/main/AndroidManifest.xml
 grep -Fq 'Intent gameIntent = new Intent(this, SAMP.class)' app/src/main/java/com/example/liferushlauncher/MainActivity.java
 grep -Fq 'gameIntent.putExtra("nickname", nick)' app/src/main/java/com/example/liferushlauncher/MainActivity.java
