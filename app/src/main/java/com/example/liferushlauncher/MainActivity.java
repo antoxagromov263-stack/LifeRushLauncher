@@ -1,6 +1,8 @@
 package com.example.liferushlauncher;
 
 import android.app.Activity;
+import android.content.Intent;
+import com.samp.mobile.game.SAMP;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.graphics.Color;
@@ -215,12 +217,11 @@ public class MainActivity extends Activity {
                 return;
             }
 
-            Toast.makeText(
-                this,
-                "Выбран сервер: " +
-                    selectedServer.getName(),
-                Toast.LENGTH_LONG
-            ).show();
+            Intent gameIntent = new Intent(this, SAMP.class);
+            gameIntent.putExtra("nickname", nick);
+            gameIntent.putExtra("server_address", selectedServer.getAddress());
+            gameIntent.putExtra("server_name", selectedServer.getName());
+            startActivity(gameIntent);
         });
 
         FrameLayout.LayoutParams cp =
