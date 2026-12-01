@@ -132,10 +132,6 @@ public class MainActivity extends Activity {
         logoImage.setMaxHeight(dp(88));
         logo.addView(logoImage, new LinearLayout.LayoutParams(dp(220), dp(88)));
 
-        TextView title = makeText("LIFE RUSH", 38);
-        title.setTypeface(null, Typeface.BOLD);
-        logo.addView(title);
-
         TextView subtitle = makeText("ТВОЯ ИГРА. ТВОИ ПРАВИЛА.", 11);
         subtitle.setTextColor(0xFFDDDDDD);
         logo.addView(subtitle);
@@ -148,24 +144,6 @@ public class MainActivity extends Activity {
         LinearLayout controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.VERTICAL);
         controls.setGravity(Gravity.CENTER);
-
-        TextView customize = makeText("ОФОРМЛЕНИЕ", 13);
-        customize.setTypeface(null, Typeface.BOLD);
-        customize.setBackground(shape(0xDD34383B, 14, 0x66FFFFFF));
-        LinearLayout.LayoutParams customizeParams =
-                new LinearLayout.LayoutParams(dp(230), dp(42));
-        customizeParams.bottomMargin = dp(8);
-        controls.addView(customize, customizeParams);
-        customize.setOnClickListener(v -> showAppearanceOptions());
-
-        installButton = makeText("УСТАНОВИТЬ ИГРУ", 13);
-        installButton.setTypeface(null, Typeface.BOLD);
-        installButton.setBackground(shape(0xDD45494D, 14, 0x66FFFFFF));
-        LinearLayout.LayoutParams installParams =
-                new LinearLayout.LayoutParams(dp(230), dp(44));
-        installParams.bottomMargin = dp(8);
-        controls.addView(installButton, installParams);
-        installButton.setOnClickListener(v -> showDataScreen());
 
         serverButton = makeText("ЗАГРУЗКА СЕРВЕРОВ...", 14);
         serverButton.setTypeface(null, Typeface.BOLD);
@@ -186,7 +164,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(dp(230), dp(66));
         pp.topMargin = dp(13);
         controls.addView(play, pp);
-        play.setOnClickListener(v -> launchGame());
+        play.setOnClickListener(v -> showDataScreen());
 
         FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(
                 -2, -2, Gravity.RIGHT | Gravity.BOTTOM);
@@ -235,10 +213,7 @@ public class MainActivity extends Activity {
     }
 
     private void updateGameDataStatus() {
-        if (installButton == null) return;
-        installButton.setText(GameDataInstaller.isInstalled(this)
-                ? "ИГРОВЫЕ ФАЙЛЫ УСТАНОВЛЕНЫ  ✓"
-                : "УСТАНОВИТЬ ИГРУ");
+        // Game-data status is shown on the second screen, not on the launcher home.
     }
 
     private void showDataScreen() {
@@ -314,7 +289,20 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams chooseParams = new LinearLayout.LayoutParams(dp(300), dp(52));
         chooseParams.topMargin = dp(20);
         panel.addView(dataChooseButton, chooseParams);
+        dataChooseButton.setText(GameDataInstaller.isInstalled(this)
+                ? "ИГРОВЫЕ ФАЙЛЫ УСТАНОВЛЕНЫ ✓"
+                : "УСТАНОВИТЬ ИГРОВЫЕ ФАЙЛЫ");
         dataChooseButton.setOnClickListener(v -> chooseGameFolder());
+
+        TextView enterGame = makeText("ЗАПУСТИТЬ ИГРУ  ▶", 16);
+        enterGame.setTypeface(null, Typeface.BOLD);
+        enterGame.setBackground(shape(0xFF168B60, 16, 0xCCFFFFFF));
+        LinearLayout.LayoutParams enterParams = new LinearLayout.LayoutParams(dp(300), dp(52));
+        enterParams.topMargin = dp(10);
+        panel.addView(enterGame, enterParams);
+        enterGame.setEnabled(GameDataInstaller.isInstalled(this));
+        enterGame.setAlpha(enterGame.isEnabled() ? 1f : 0.45f);
+        enterGame.setOnClickListener(v -> launchGame());
 
         TextView back = makeText("НАЗАД В ЛАУНЧЕР", 12);
         back.setTextColor(0xFFCED8D4);
@@ -460,13 +448,11 @@ public class MainActivity extends Activity {
             }
             if (installButton != null) installButton.setEnabled(false);
             GameDataInstaller.importFolder(this, uri, (installed, message) -> {
-                if (installButton != null) installButton.setEnabled(true);
                 if (dataProgress != null) dataProgress.setVisibility(View.GONE);
                 if (dataChooseButton != null) {
                     dataChooseButton.setEnabled(true);
                     dataChooseButton.setText(installed ? "ФАЙЛЫ УСТАНОВЛЕНЫ ✓" : "ПОВТОРИТЬ ВЫБОР ПАПКИ");
                 }
-                updateGameDataStatus();
                 if (dataStatus != null) dataStatus.setText(message);
                 new AlertDialog.Builder(this)
                         .setTitle(installed ? "УСТАНОВКА ЗАВЕРШЕНА" : "НЕ УДАЛОСЬ ПРОВЕРИТЬ ФАЙЛЫ")
