@@ -1,36 +1,47 @@
 package com.example.liferushlauncher;
 
 import android.app.Activity;
-import android.content.Intent;
-import com.samp.mobile.game.SAMP;
 import android.app.AlertDialog;
-import android.os.Bundle;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.*;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends Activity {
+    private static final int REQUEST_GAME_FOLDER = 1001;
+    private static final int REQUEST_LOGO = 1002;
+    private static final int REQUEST_BACKGROUND = 1003;
+    private static final long MAX_CUSTOM_IMAGE_BYTES = 25L * 1024L * 1024L;
 
     private EditText nickname;
     private TextView serverButton;
+    private TextView installButton;
+    private FrameLayout root;
+    private ImageView backgroundImage;
+    private ImageView logoImage;
     private Server selectedServer;
     private List<Server> servers = new ArrayList<>();
 
     private int dp(float value) {
-        return (int) (value * getResources()
-            .getDisplayMetrics().density + 0.5f);
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private GradientDrawable shape(
-        int color, int radius, int strokeColor) {
-
+    private GradientDrawable shape(int color, int radius, int strokeColor) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
         d.setCornerRadius(dp(radius));
@@ -50,27 +61,24 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        getWindow().setFlags(
-            WindowManager.LayoutParams.FLAG_FULLSCREEN,
-            WindowManager.LayoutParams.FLAG_FULLSCREEN
-        );
-
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().getDecorView().setSystemUiVisibility(
-            View.SYSTEM_UI_FLAG_FULLSCREEN |
-            View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
-            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-        );
+                View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(0xFF151719);
+
+        backgroundImage = new ImageView(this);
+        backgroundImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        root.addView(backgroundImage, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout nickBox = new LinearLayout(this);
         nickBox.setOrientation(LinearLayout.VERTICAL);
         nickBox.setPadding(dp(14), dp(8), dp(14), dp(8));
-        nickBox.setBackground(
-            shape(0xFF303336, 12, 0x55777777)
-        );
+        nickBox.setBackground(shape(0xDD303336, 12, 0x55777777));
 
         TextView caption = makeText("ИГРОВОЙ НИК", 10);
         caption.setGravity(Gravity.LEFT);
@@ -85,70 +93,49 @@ public class MainActivity extends Activity {
         nickname.setTextSize(15);
         nickname.setPadding(0, 0, 0, 0);
         nickname.setBackgroundColor(Color.TRANSPARENT);
+        nickBox.addView(nickname, new LinearLayout.LayoutParams(-1, dp(36)));
 
-        nickBox.addView(nickname,
-            new LinearLayout.LayoutParams(-1, dp(36))
-        );
-
-        FrameLayout.LayoutParams np =
-            new FrameLayout.LayoutParams(
-                dp(230), dp(76),
-                Gravity.TOP | Gravity.LEFT
-            );
-
+        FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(
+                dp(230), dp(76), Gravity.TOP | Gravity.LEFT);
         np.setMargins(dp(24), dp(42), 0, 0);
         root.addView(nickBox, np);
 
         LinearLayout socials = new LinearLayout(this);
         socials.setOrientation(LinearLayout.HORIZONTAL);
         socials.setGravity(Gravity.CENTER);
-
         String[] names = {"VK", "TG", "DC"};
-
         for (String name : names) {
             TextView social = makeText(name, 14);
             social.setTypeface(null, Typeface.BOLD);
-            social.setBackground(
-                shape(0xFF34383B, 10, 0x66777777)
-            );
-
-            LinearLayout.LayoutParams sp =
-                new LinearLayout.LayoutParams(
-                    dp(48), dp(48)
-                );
-
+            social.setBackground(shape(0xFF34383B, 10, 0x66777777));
+            LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(dp(48), dp(48));
             sp.rightMargin = dp(10);
             socials.addView(social, sp);
         }
-
-        FrameLayout.LayoutParams socialParams =
-            new FrameLayout.LayoutParams(
-                -2, -2,
-                Gravity.LEFT | Gravity.BOTTOM
-            );
-
-        socialParams.setMargins( dp(24), 0, 0, dp(24));
+        FrameLayout.LayoutParams socialParams = new FrameLayout.LayoutParams(
+                -2, -2, Gravity.LEFT | Gravity.BOTTOM);
+        socialParams.setMargins(dp(24), 0, 0, dp(24));
         root.addView(socials, socialParams);
 
         LinearLayout logo = new LinearLayout(this);
         logo.setOrientation(LinearLayout.VERTICAL);
         logo.setGravity(Gravity.CENTER);
 
+        logoImage = new ImageView(this);
+        logoImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logoImage.setAdjustViewBounds(true);
+        logoImage.setMaxHeight(dp(88));
+        logo.addView(logoImage, new LinearLayout.LayoutParams(dp(220), dp(88)));
+
         TextView title = makeText("LIFE RUSH", 38);
         title.setTypeface(null, Typeface.BOLD);
         logo.addView(title);
 
-        TextView subtitle =
-            makeText("ТВОЯ ИГРА. ТВОИ ПРАВИЛА.", 11);
-
-        subtitle.setTextColor(0xFF999999);
+        TextView subtitle = makeText("ТВОЯ ИГРА. ТВОИ ПРАВИЛА.", 11);
+        subtitle.setTextColor(0xFFDDDDDD);
         logo.addView(subtitle);
 
-        FrameLayout.LayoutParams lp =
-            new FrameLayout.LayoutParams(
-                -1, -2, Gravity.CENTER
-            );
-
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
         lp.leftMargin = dp(100);
         lp.rightMargin = dp(245);
         root.addView(logo, lp);
@@ -157,156 +144,260 @@ public class MainActivity extends Activity {
         controls.setOrientation(LinearLayout.VERTICAL);
         controls.setGravity(Gravity.CENTER);
 
+        TextView customize = makeText("ОФОРМЛЕНИЕ", 13);
+        customize.setTypeface(null, Typeface.BOLD);
+        customize.setBackground(shape(0xDD34383B, 14, 0x66FFFFFF));
+        LinearLayout.LayoutParams customizeParams =
+                new LinearLayout.LayoutParams(dp(230), dp(42));
+        customizeParams.bottomMargin = dp(8);
+        controls.addView(customize, customizeParams);
+        customize.setOnClickListener(v -> showAppearanceOptions());
+
+        installButton = makeText("УСТАНОВИТЬ ИГРУ", 13);
+        installButton.setTypeface(null, Typeface.BOLD);
+        installButton.setBackground(shape(0xDD45494D, 14, 0x66FFFFFF));
+        LinearLayout.LayoutParams installParams =
+                new LinearLayout.LayoutParams(dp(230), dp(44));
+        installParams.bottomMargin = dp(8);
+        controls.addView(installButton, installParams);
+        installButton.setOnClickListener(v -> chooseGameFolder());
+
         serverButton = makeText("ЗАГРУЗКА СЕРВЕРОВ...", 14);
         serverButton.setTypeface(null, Typeface.BOLD);
-        serverButton.setBackground(
-            shape(0xCC45494D, 16, 0x66FFFFFF)
-        );
+        serverButton.setBackground(shape(0xDD45494D, 16, 0x66FFFFFF));
         serverButton.setElevation(dp(4));
-
-        controls.addView(
-            serverButton,
-            new LinearLayout.LayoutParams(
-                dp(230), dp(52)
-            )
-        );
-
+        controls.addView(serverButton, new LinearLayout.LayoutParams(dp(230), dp(52)));
         serverButton.setOnClickListener(v -> showServers());
 
         TextView play = makeText("▶  ИГРАТЬ", 19);
         play.setTypeface(null, Typeface.BOLD);
-
         GradientDrawable glass = new GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[] {
-                0xAAFFFFFF,
-                0x663DDBA0,
-                0xCC168B60
-            }
-        );
-
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xAAFFFFFF, 0x663DDBA0, 0xCC168B60});
         glass.setCornerRadius(dp(35));
         glass.setStroke(dp(2), 0xCCFFFFFF);
-
         play.setBackground(glass);
         play.setElevation(dp(9));
-
-        LinearLayout.LayoutParams pp =
-            new LinearLayout.LayoutParams(
-                dp(230), dp(66)
-            );
-
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(dp(230), dp(66));
         pp.topMargin = dp(13);
         controls.addView(play, pp);
+        play.setOnClickListener(v -> launchGame());
 
-        play.setOnClickListener(v -> {
-            String nick = nickname.getText()
-                .toString().trim();
-
-            if (nick.isEmpty()) {
-                nickname.setError("Введите ник");
-                return;
-            }
-
-            if (selectedServer == null) {
-                Toast.makeText(
-                    this,
-                    "Сервер не выбран",
-                    Toast.LENGTH_SHORT
-                ).show();
-                return;
-            }
-
-            Intent gameIntent = new Intent(this, SAMP.class);
-            gameIntent.putExtra("nickname", nick);
-            gameIntent.putExtra("server_address", selectedServer.getAddress());
-            gameIntent.putExtra("server_name", selectedServer.getName());
-            startActivity(gameIntent);
-        });
-
-        FrameLayout.LayoutParams cp =
-            new FrameLayout.LayoutParams(
-                -2, -2,
-                Gravity.RIGHT | Gravity.BOTTOM
-            );
-
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(
+                -2, -2, Gravity.RIGHT | Gravity.BOTTOM);
         cp.setMargins(0, 0, dp(26), dp(24));
         root.addView(controls, cp);
 
         setContentView(root);
-
+        applySavedAppearance();
+        updateGameDataStatus();
         loadServerList();
+    }
+
+    private void chooseGameFolder() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(intent, REQUEST_GAME_FOLDER);
+    }
+
+    private void launchGame() {
+        String nick = nickname.getText().toString().trim();
+        if (nick.isEmpty()) {
+            nickname.setError("Введите ник");
+            return;
+        }
+        if (selectedServer == null) {
+            Toast.makeText(this, "Сервер не выбран", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!GameDataInstaller.isInstalled(this)) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Нужны игровые файлы")
+                    .setMessage("Сначала установи файлы GTA:SA из своей легальной копии. Нажми «УСТАНОВИТЬ ИГРУ» и выбери распакованную папку, где есть models/gta3.img и data/handling.cfg.")
+                    .setPositiveButton("УСТАНОВИТЬ", (d, w) -> chooseGameFolder())
+                    .setNegativeButton("ОТМЕНА", null)
+                    .show();
+            return;
+        }
+
+        try {
+            Intent gameIntent = new Intent();
+            gameIntent.setClassName(this, "com.samp.mobile.game.SAMP");
+            gameIntent.putExtra("nickname", nick);
+            gameIntent.putExtra("server_address", selectedServer.getAddress());
+            gameIntent.putExtra("server_name", selectedServer.getName());
+            startActivity(gameIntent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Не удалось открыть игровой клиент: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void updateGameDataStatus() {
+        if (installButton == null) return;
+        installButton.setText(GameDataInstaller.isInstalled(this)
+                ? "ИГРОВЫЕ ФАЙЛЫ УСТАНОВЛЕНЫ  ✓"
+                : "УСТАНОВИТЬ ИГРУ");
+    }
+
+    private void showAppearanceOptions() {
+        String[] options = {"Изменить логотип", "Изменить фон", "Сбросить оформление"};
+        new AlertDialog.Builder(this)
+                .setTitle("ОФОРМЛЕНИЕ ЛАУНЧЕРА")
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) chooseCustomImage(REQUEST_LOGO);
+                    else if (which == 1) chooseCustomImage(REQUEST_BACKGROUND);
+                    else resetAppearance();
+                })
+                .setNegativeButton("ЗАКРЫТЬ", null)
+                .show();
+    }
+
+    private void chooseCustomImage(int requestCode) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("image/*");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivityForResult(intent, requestCode);
+    }
+
+    private void resetAppearance() {
+        new File(getFilesDir(), "launcher_logo.img").delete();
+        new File(getFilesDir(), "launcher_background.img").delete();
+        applySavedAppearance();
+        Toast.makeText(this, "Стандартное оформление восстановлено", Toast.LENGTH_SHORT).show();
+    }
+
+    private void saveCustomImage(Uri uri, String fileName, boolean isLogo) {
+        File target = new File(getFilesDir(), fileName);
+        try (InputStream input = getContentResolver().openInputStream(uri);
+             FileOutputStream output = new FileOutputStream(target)) {
+            if (input == null) throw new IllegalStateException("Не удалось открыть изображение");
+            byte[] buffer = new byte[16 * 1024];
+            int count;
+            long total = 0;
+            while ((count = input.read(buffer)) != -1) {
+                total += count;
+                if (total > MAX_CUSTOM_IMAGE_BYTES) {
+                    throw new IllegalStateException("Изображение слишком большое (лимит 25 МБ)");
+                }
+                output.write(buffer, 0, count);
+            }
+            output.flush();
+            applySavedAppearance();
+            Toast.makeText(this, isLogo ? "Логотип обновлён" : "Фон обновлён",
+                    Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            target.delete();
+            Toast.makeText(this, "Не удалось сохранить изображение: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private Bitmap decodeScaledImage(File file) {
+        if (!file.isFile()) return null;
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+        int sample = 1;
+        while (bounds.outWidth / sample > 2048 || bounds.outHeight / sample > 2048) {
+            sample *= 2;
+        }
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = sample;
+        return BitmapFactory.decodeFile(file.getAbsolutePath(), options);
+    }
+
+    private void applySavedAppearance() {
+        if (backgroundImage == null || logoImage == null) return;
+        Bitmap background = decodeScaledImage(
+                new File(getFilesDir(), "launcher_background.img"));
+        if (background != null) {
+            backgroundImage.setImageBitmap(background);
+            backgroundImage.setVisibility(View.VISIBLE);
+        } else {
+            backgroundImage.setImageDrawable(null);
+        }
+        Bitmap logo = decodeScaledImage(new File(getFilesDir(), "launcher_logo.img"));
+        if (logo != null) {
+            logoImage.setImageBitmap(logo);
+            logoImage.setVisibility(View.VISIBLE);
+        } else {
+            logoImage.setImageDrawable(null);
+            logoImage.setVisibility(View.GONE);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+
+        if (requestCode == REQUEST_GAME_FOLDER) {
+            try {
+                getContentResolver().takePersistableUriPermission(uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) {
+                // The selected tree is copied immediately; persisted access is optional.
+            }
+            installButton.setText("КОПИРОВАНИЕ ФАЙЛОВ...");
+            installButton.setEnabled(false);
+            GameDataInstaller.importFolder(this, uri, (installed, message) -> {
+                installButton.setEnabled(true);
+                updateGameDataStatus();
+                new AlertDialog.Builder(this)
+                        .setTitle(installed ? "УСТАНОВКА ЗАВЕРШЕНА" : "ПРОВЕРКА ФАЙЛОВ")
+                        .setMessage(message)
+                        .setPositiveButton("ОК", null)
+                        .show();
+            });
+        } else if (requestCode == REQUEST_LOGO) {
+            saveCustomImage(uri, "launcher_logo.img", true);
+        } else if (requestCode == REQUEST_BACKGROUND) {
+            saveCustomImage(uri, "launcher_background.img", false);
+        }
     }
 
     private void loadServerList() {
         serverButton.setText("ЗАГРУЗКА СЕРВЕРОВ...");
-
         ServerRepository.loadServers(loadedServers -> {
-            if (isFinishing() || isDestroyed()) {
-                return;
-            }
-
+            if (isFinishing() || isDestroyed()) return;
             if (loadedServers.isEmpty()) {
                 serverButton.setText("СЕРВЕРЫ НЕ ЗАГРУЖЕНЫ");
-                Toast.makeText(
-                    this,
-                    "Не удалось загрузить список серверов",
-                    Toast.LENGTH_LONG
-                ).show();
+                Toast.makeText(this, "Не удалось загрузить список серверов",
+                        Toast.LENGTH_LONG).show();
                 return;
             }
-
             servers = loadedServers;
             selectedServer = servers.get(0);
-
-            serverButton.setText(
-                selectedServer.getName() + "  ▼"
-            );
-
-            Toast.makeText(
-                this,
-                "Список серверов загружен",
-                Toast.LENGTH_SHORT
-            ).show();
+            serverButton.setText(selectedServer.getName() + "  ▼");
         });
     }
 
     private void showServers() {
         if (servers.isEmpty()) {
-            Toast.makeText(
-                this,
-                "Список серверов пока пуст",
-                Toast.LENGTH_SHORT
-            ).show();
+            Toast.makeText(this, "Список серверов пока пуст", Toast.LENGTH_SHORT).show();
             return;
         }
-
         String[] items = new String[servers.size()];
-
         for (int i = 0; i < servers.size(); i++) {
             Server s = servers.get(i);
-            items[i] = s.getName() +
-                "\n" + s.getAddress();
+            items[i] = s.getName() + "\n" + s.getAddress();
         }
-
-        AlertDialog dialog =
-            new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("ВЫБОР СЕРВЕРА")
                 .setItems(items, (d, which) -> {
                     selectedServer = servers.get(which);
-                    serverButton.setText(
-                        selectedServer.getName() + "  ▼"
-                    );
+                    serverButton.setText(selectedServer.getName() + "  ▼");
                 })
                 .setNegativeButton("ЗАКРЫТЬ", null)
                 .create();
-
         dialog.show();
-
         if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(
-                shape(0xFF303438, 18, 0x66FFFFFF)
-            );
+            dialog.getWindow().setBackgroundDrawable(shape(0xFF303438, 18, 0x66FFFFFF));
         }
     }
 }
