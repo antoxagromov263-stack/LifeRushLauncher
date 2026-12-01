@@ -130,7 +130,9 @@ def normalizeClientHeaderCase = tasks.register('normalizeClientHeaderCase') {
 
 tasks.configureEach { task ->
     def taskName = task.name.toLowerCase()
-    if (taskName.contains('compile') && taskName.contains('java')) {
+    if ((taskName.contains('compile') && taskName.contains('java')) ||
+        taskName.contains('extractannotations')) {
+        // AGP's annotation extraction also reads the generated Java source tree.
         task.dependsOn(prepareClientJavaSources)
     }
     if (taskName.contains('configurecmake') ||
