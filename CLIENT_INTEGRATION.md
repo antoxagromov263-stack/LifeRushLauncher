@@ -16,7 +16,7 @@ The upstream repository contains an MIT license with the copyright notice `Copyr
 - The upstream project is a separate Android **application**, not an Android library. Its Gradle file applies the application and Google Services plugins, defines its own application ID, signing configuration and dependencies. It cannot simply be added as `implementation project(...)`. A separate LifeRush `:samp-client` Android library module has now been created for the native engine, without importing the upstream app's signing setup or broad manifest.
 - The upstream app declares minSdk 26. LifeRush's minimum has been raised from 23 to 26 to match the client engine module.
 - The upstream Java game entry point `com.samp.mobile.game.SAMP` extends `GTASA`, which extends `WarMedia`. Its startup path loads native libraries `GTASA`, `bass` and `samp`; it calls native `initializeSAMP()`. Copying the Java activity alone cannot create a working client.
-- The `:samp-client` library now points its externalNativeBuild configuration at the pinned upstream CMake project, imports upstream ABI-specific `jniLibs`, enables Prefab, and declares ShadowHook. CMake builds `opus` and `samp`; the LifeRush app depends on this module. This is the first actual native-engine integration step, pending CI compilation.
+- The `:samp-client` library points its externalNativeBuild configuration at the pinned upstream CMake project, imports ABI-specific JNI libraries, compiles the upstream game Java classes and resources, and declares the SAMP game Activity in its manifest. The app depends on this module. CMake builds `opus` and `samp`.
 - The upstream repository contains a committed signing keystore and its build script configures signing from that file. **Do not copy or reuse that keystore or its signing configuration.** LifeRush must use its own signing setup.
 - The upstream manifest requests broad/legacy permissions (including all-files storage access, package installation and boot reception). Do not merge these permissions wholesale. Add only permissions justified by the final launcher/client design.
 - The upstream tree includes game-related assets and data. They are deliberately not copied into the LifeRush APK. A user-provided, lawfully obtained game installation/data set must remain separate from the launcher distribution.
@@ -28,7 +28,7 @@ The upstream repository contains an MIT license with the copyright notice `Copyr
 - The upstream project is linked as a pinned Git submodule at `client/sa-mp-mobile`.
 - GitHub Actions checks out submodules recursively.
 - The CI audit now verifies the pinned upstream revision and MIT license, the `SAMP → GTASA → WarMedia` Java entry chain, native CMake targets/link dependencies, both ABI-specific GTA engine and BASS libraries, and the separation of upstream signing material from the LifeRush app module.
-- The launcher-only Android build completed successfully in GitHub Actions for commit `db0ea600d30a44be163d473ac901615f6dc88188`. This verifies the existing LifeRush app build, **not** the imported native game client. The expanded native-dependency audit has been committed separately and is awaiting its own CI result.
+- The earlier native-only build completed successfully, but did not yet compile the Java Activity. The current branch now includes the Java Activity/resources and PLAY-to-SAMP intent wiring; its Android CI build is running. Passing CI will verify compilation and packaging, not runtime game launch or server compatibility.
 
 ## Remaining integration work
 
@@ -43,4 +43,4 @@ The upstream repository contains an MIT license with the copyright notice `Copyr
 
 ## Current status
 
-The upstream source is available beside LifeRush, but it is **not yet a compiled or launchable module**. The current LifeRush APK build does not compile or launch the submodule. The PLAY button remains unchanged until the client module, engine dependencies and game-data handling are ported and verified. Do not treat the current APK artifact as the finished game launcher.
+The current branch compiles the upstream Java game Activity/resources as part of `:samp-client`, declares `com.samp.mobile.game.SAMP`, and changes PLAY to start that Activity while passing nickname and server address extras. This is not yet a verified playable client: game-data installation is absent, native consumption of those extras is not implemented/verified, and no real-device launch or CRMP protocol test has passed. Do not treat the current APK as a finished game launcher.
