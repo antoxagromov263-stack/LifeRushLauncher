@@ -1,0 +1,3 @@
+[submodule "client/sa-mp-mobile"]
+	path = client/sa-mp-mobile
+	url = https://github.com/blazervng/gta-2.10.git
