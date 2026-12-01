@@ -29,6 +29,13 @@ for abi in arm64-v8a armeabi-v7a; do
   test -f "$CLIENT_DIR/app/src/main/cpp/samp/vendor/bass/libs/$abi/libbass.so"
 done
 
+test -f samp-client/build.gradle
+test -f samp-client/src/main/AndroidManifest.xml
+grep -Fq ":samp-client" settings.gradle
+grep -Fq "project(':samp-client')" app/build.gradle
+grep -Fq "minSdk 26" app/build.gradle
+grep -Fq "sa-mp-mobile/app/src/main/cpp/CMakeLists.txt" samp-client/build.gradle
+
 ACTUAL_COMMIT="$(git -C "$CLIENT_DIR" rev-parse HEAD)"
 if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
   echo "Unexpected upstream client revision: $ACTUAL_COMMIT"
