@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
     private List<Server> servers = new ArrayList<>();
     private TextView dataStatus;
     private TextView dataChooseButton;
+    private ProgressBar dataProgress;
 
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
@@ -162,7 +163,7 @@ public class MainActivity extends Activity {
                 new LinearLayout.LayoutParams(dp(230), dp(44));
         installParams.bottomMargin = dp(8);
         controls.addView(installButton, installParams);
-        installButton.setOnClickListener(v -> chooseGameFolder());
+        installButton.setOnClickListener(v -> showDataScreen());
 
         serverButton = makeText("ЗАГРУЗКА СЕРВЕРОВ...", 14);
         serverButton.setTypeface(null, Typeface.BOLD);
@@ -270,9 +271,10 @@ public class MainActivity extends Activity {
         explanation.setPadding(0, dp(12), 0, dp(16));
         panel.addView(explanation, new LinearLayout.LayoutParams(dp(440), -2));
 
-        ProgressBar progress = new ProgressBar(this);
-        progress.setIndeterminate(true);
-        panel.addView(progress, new LinearLayout.LayoutParams(dp(220), dp(8)));
+        dataProgress = new ProgressBar(this);
+        dataProgress.setIndeterminate(true);
+        dataProgress.setVisibility(View.GONE);
+        panel.addView(dataProgress, new LinearLayout.LayoutParams(dp(220), dp(8)));
 
         dataStatus = makeText("Ожидание выбора папки", 12);
         dataStatus.setTextColor(0xFFB8C6C1);
@@ -402,6 +404,7 @@ public class MainActivity extends Activity {
                 // The selected tree is copied immediately; persisted access is optional.
             }
             if (dataStatus != null) dataStatus.setText("Копирование файлов… не закрывай экран");
+            if (dataProgress != null) dataProgress.setVisibility(View.VISIBLE);
             if (dataChooseButton != null) {
                 dataChooseButton.setText("КОПИРОВАНИЕ…");
                 dataChooseButton.setEnabled(false);
@@ -409,6 +412,7 @@ public class MainActivity extends Activity {
             if (installButton != null) installButton.setEnabled(false);
             GameDataInstaller.importFolder(this, uri, (installed, message) -> {
                 if (installButton != null) installButton.setEnabled(true);
+                if (dataProgress != null) dataProgress.setVisibility(View.GONE);
                 if (dataChooseButton != null) {
                     dataChooseButton.setEnabled(true);
                     dataChooseButton.setText(installed ? "ФАЙЛЫ УСТАНОВЛЕНЫ ✓" : "ПОВТОРИТЬ ВЫБОР ПАПКИ");
