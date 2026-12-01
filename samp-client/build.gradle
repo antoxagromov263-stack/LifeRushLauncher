@@ -26,7 +26,12 @@ android {
 
     sourceSets {
         main {
-            jniLibs.srcDirs = ['../client/sa-mp-mobile/app/src/main/jniLibs']
+            jniLibs {
+                srcDirs = ['../client/sa-mp-mobile/app/src/main/jniLibs']
+                // ShadowHook is also supplied by the Maven prefab dependency below.
+                // Exclude the upstream prebuilt copy to avoid duplicate .so entries.
+                exclude '**/libshadowhook.so'
+            }
         }
     }
 
