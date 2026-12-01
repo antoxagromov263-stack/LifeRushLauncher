@@ -35,6 +35,12 @@ grep -Fq ":samp-client" settings.gradle
 grep -Fq "project(':samp-client')" app/build.gradle
 grep -Fq "minSdk 26" app/build.gradle
 grep -Fq "sa-mp-mobile/app/src/main/cpp/CMakeLists.txt" samp-client/build.gradle
+test -f "$CLIENT_DIR/app/src/main/cpp/samp/voice_new/Network.h"
+grep -Fq "replace('../vendor/RakNet/', '../vendor/raknet/')" samp-client/build.gradle
+if grep -Fq "into raknetExpectedDir" samp-client/build.gradle; then
+  echo "Do not duplicate the RakNet source tree: CMake globbing would compile duplicate symbols."
+  exit 1
+fi
 
 ACTUAL_COMMIT="$(git -C "$CLIENT_DIR" rev-parse HEAD)"
 if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
