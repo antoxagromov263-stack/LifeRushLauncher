@@ -19,16 +19,16 @@ The upstream repository contains an MIT license with the copyright notice `Copyr
 - The `:samp-client` library points its externalNativeBuild configuration at the pinned upstream CMake project, imports ABI-specific JNI libraries, compiles the upstream game Java classes and resources, and declares the SAMP game Activity in its manifest. The app depends on this module. CMake builds `opus` and `samp`.
 - The upstream repository contains a committed signing keystore and its build script configures signing from that file. **Do not copy or reuse that keystore or its signing configuration.** LifeRush must use its own signing setup.
 - The upstream manifest requests broad/legacy permissions (including all-files storage access, package installation and boot reception). Do not merge these permissions wholesale. Add only permissions justified by the final launcher/client design.
-- The upstream tree includes game-related assets and data. They are deliberately not copied into the LifeRush APK. A user-provided, lawfully obtained game installation/data set must remain separate from the launcher distribution.
+- The upstream tree includes game-related assets and data. They are deliberately not copied into the LifeRush APK. `GameDataInstaller` imports a user-selected folder into the `WarMedia` app-specific game directory and checks for `models/gta3.img` plus `data/handling.cfg`. This is a basic presence check, not a complete integrity/version check; the user must provide files they are entitled to use.
 - The native client depends on GTA:SA engine libraries and game data. A launcher APK alone cannot provide a working game.
-- Legacy shared-storage paths must be migrated to app-specific storage or Android's Storage Access Framework before modern Android support can be claimed.
+- The ported `WarMedia` resolves its game root through `getExternalFilesDir(null)`. The launcher now imports a user-selected folder through Android's Storage Access Framework into that same app-specific directory, without requesting broad storage permissions.
 
 ## Work completed in this branch
 
 - The upstream project is linked as a pinned Git submodule at `client/sa-mp-mobile`.
 - GitHub Actions checks out submodules recursively.
 - The CI audit now verifies the pinned upstream revision and MIT license, the `SAMP → GTASA → WarMedia` Java entry chain, native CMake targets/link dependencies, both ABI-specific GTA engine and BASS libraries, and the separation of upstream signing material from the LifeRush app module.
-- The earlier native-only build completed successfully, but did not yet compile the Java Activity. The current branch now includes the Java Activity/resources and PLAY-to-SAMP intent wiring; its Android CI build is running. Passing CI will verify compilation and packaging, not runtime game launch or server compatibility.
+- The Java game Activity/resources and PLAY-to-SAMP intent wiring are included. The launcher now has a SAF game-data import flow and user-selectable logo/background images stored privately by the app. CI compilation/packaging still does not verify runtime game launch or server compatibility.
 
 ## Remaining integration work
 
@@ -43,4 +43,4 @@ The upstream repository contains an MIT license with the copyright notice `Copyr
 
 ## Current status
 
-The current branch compiles the upstream Java game Activity/resources as part of `:samp-client`, declares `com.samp.mobile.game.SAMP`, and changes PLAY to start that Activity while passing nickname and server address extras. This is not yet a verified playable client: game-data installation is absent, native consumption of those extras is not implemented/verified, and no real-device launch or CRMP protocol test has passed. Do not treat the current APK as a finished game launcher.
+The current branch compiles the upstream Java game Activity/resources as part of `:samp-client`, declares `com.samp.mobile.game.SAMP`, and changes PLAY to start that Activity while passing nickname and server address extras. It also imports user-selected game files into the app-specific directory used by `WarMedia`, performs a basic file-presence check, and allows the user to select custom logo/background images. This is not yet a verified playable client: the required data layout and integrity have not been tested with the native engine, the upstream `SAMP` Activity does not visibly consume the launcher extras, and no real-device launch or CRMP protocol test has passed. Do not treat the APK as a finished game launcher.
