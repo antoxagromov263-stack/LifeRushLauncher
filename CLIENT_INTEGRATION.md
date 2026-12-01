@@ -14,6 +14,9 @@ The upstream repository contains an MIT license with the copyright notice `Copyr
 
 - LifeRush is an Android application using AGP 8.7.3, Gradle 8.9, Java 17, compileSdk 35, minSdk 23 and targetSdk 35.
 - The upstream project is a separate Android **application**, not an Android library. Its Gradle file applies the application and Google Services plugins, defines its own application ID, signing configuration, dependencies and NDK/CMake build. It cannot simply be added as `implementation project(...)`.
+- The upstream app declares minSdk 26, while LifeRush declares minSdk 23. The final combined app must either raise its minimum supported Android version or isolate/rework APIs so the lower minimum is genuinely supported.
+- The upstream Java game entry point `com.samp.mobile.game.SAMP` extends `GTASA`, which extends `WarMedia`. Its startup path loads native libraries `GTASA`, `bass` and `samp`; it calls native `initializeSAMP()`. Copying the Java activity alone cannot create a working client.
+- The upstream CMake build includes the `opus` and `samp` native projects and links ShadowHook. The full ABI-specific native dependency set must be checked and built together.
 - The upstream repository contains a committed signing keystore and its build script configures signing from that file. **Do not copy or reuse that keystore or its signing configuration.** LifeRush must use its own signing setup.
 - The upstream manifest requests broad/legacy permissions (including all-files storage access, package installation and boot reception). Do not merge these permissions wholesale. Add only permissions justified by the final launcher/client design.
 - The upstream tree includes game-related assets and data. They are deliberately not copied into the LifeRush APK. A user-provided, lawfully obtained game installation/data set must remain separate from the launcher distribution.
@@ -25,17 +28,19 @@ The upstream repository contains an MIT license with the copyright notice `Copyr
 - The upstream project is linked as a pinned Git submodule at `client/sa-mp-mobile`.
 - GitHub Actions checks out submodules recursively.
 - A CI audit script checks that the expected upstream revision and MIT license are present, and that upstream signing material has not been copied into the LifeRush app module.
+- The launcher-only Android build completed successfully in GitHub Actions for commit `3b22aadb14c1c17c49cf56f8f2ba5c1d72e16c6e`. This verifies the existing LifeRush app build, **not** the imported native game client.
 
 ## Remaining integration work
 
-1. Inventory Java classes, resources, manifests, native C/C++ sources, prebuilt `.so` files, and required game-data layout.
+1. Inventory Java classes, resources, manifests, native C/C++ sources, ABI-specific prebuilt `.so` files, and required game-data layout.
 2. Extract a minimal client Android library/module from the upstream application, removing its application ID, signing setup, Google Services plugin and unrelated launcher components.
 3. Reconcile dependencies and port the native CMake/NDK build without replacing LifeRush's root Gradle setup.
-4. Replace hard-coded external-storage paths with app-scoped storage.
-5. Define a lawful game-data installation/verification flow; do not bundle third-party game assets without distribution rights.
-6. Connect PLAY to the client entry activity only after native libraries, engine data and server connection have been verified.
-7. Build and test on a real ARM Android device, then verify protocol compatibility against the intended CRMP server.
+4. Resolve the minSdk 26 versus 23 compatibility decision.
+5. Replace hard-coded external-storage paths with app-scoped storage.
+6. Define a lawful game-data installation/verification flow; do not bundle third-party game assets without distribution rights.
+7. Connect PLAY to the client entry activity only after native libraries, engine data and server connection have been verified.
+8. Build and test on a real ARM Android device, then verify protocol compatibility against the intended CRMP server.
 
 ## Current status
 
-The upstream source is available beside LifeRush, but it is **not yet a compiled or launchable module**. The current LifeRush APK build does not compile or launch the submodule. The PLAY button remains unchanged until the client module, engine dependencies and game-data handling are ported and verified.
+The upstream source is available beside LifeRush, but it is **not yet a compiled or launchable module**. The current LifeRush APK build does not compile or launch the submodule. The PLAY button remains unchanged until the client module, engine dependencies and game-data handling are ported and verified. Do not treat the current APK artifact as the finished game launcher.
