@@ -1,0 +1,19 @@
+Kenney game art assets used by LifeRushLauncher
+Source repository: https://github.com/shorepine/kenney
+Pinned revision: 3694c6879e487c108f55677be7dd2ca75b07cc3b
+Original creator: Kenney (www.kenney.nl)
+
+License: Creative Commons Zero (CC0 1.0 Universal)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+These assets are public-domain contributions. Attribution is not required.
+Credit is appreciated: Kenney / www.kenney.nl.
+
+Included files downloaded at runtime:
+- Background Elements Remastered / backgroundColorForest.png
+- Background Elements Remastered / house1.png
+- Background Elements Remastered / treePalm.png
+- Background Elements Remastered / cloud1.png
+
+These are visual prototype assets only. They are NOT GTA:SA game data and
+do not replace GTA engine assets, models, textures, or configuration files.
