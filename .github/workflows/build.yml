@@ -20,6 +20,9 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Audit imported client source
+        run: bash scripts/check-client-import.sh
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
