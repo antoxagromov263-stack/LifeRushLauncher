@@ -34,15 +34,10 @@ android {
 
     sourceSets {
         main {
-            // Compile the upstream game runtime and its UI classes inside this
-            // library so the launcher can start the real SAMP Activity.
-            java.srcDir '../client/sa-mp-mobile/app/src/main/java'
-            java.include 'com/example/liferushlauncher/**'
-            java.include 'com/nvidia/devtech/**'
-            java.include 'com/samp/mobile/game/**'
-            java.include 'com/samp/mobile/launcher/other/CustomRecyclerView.java'
-            java.include 'com/samp/mobile/launcher/other/Util.java'
-            java.include 'com/wardrumstudios/utils/**'
+            // Compile only the Java classes required by the game Activity.
+            // A filtered generated copy avoids pulling the upstream launcher's
+            // unrelated download/install screens and their extra dependencies.
+            java.srcDirs = ['src/main/java', layout.buildDirectory.dir('generated/clientJava')]
             res.srcDir '../client/sa-mp-mobile/app/src/main/res'
 
             // Use a generated filtered copy: Android's jniLibs source-set
@@ -58,6 +53,20 @@ android {
             version '3.22.1'
         }
     }
+}
+
+/*
+ * Copy the minimum Java runtime required by SAMP.java into generated sources.
+ */
+def prepareClientJavaSources = tasks.register('prepareClientJavaSources', Sync) {
+    from('../client/sa-mp-mobile/app/src/main/java') {
+        include 'com/nvidia/devtech/**'
+        include 'com/samp/mobile/game/**'
+        include 'com/samp/mobile/launcher/other/CustomRecyclerView.java'
+        include 'com/samp/mobile/launcher/other/Util.java'
+        include 'com/wardrumstudios/utils/**'
+    }
+    into(layout.buildDirectory.dir('generated/clientJava'))
 }
 
 /*
@@ -121,6 +130,9 @@ def normalizeClientHeaderCase = tasks.register('normalizeClientHeaderCase') {
 
 tasks.configureEach { task ->
     def taskName = task.name.toLowerCase()
+    if (taskName.contains('compile') && taskName.contains('java')) {
+        task.dependsOn(prepareClientJavaSources)
+    }
     if (taskName.contains('configurecmake') ||
         taskName.contains('buildcmake') ||
         taskName.contains('externalnativebuild')) {
