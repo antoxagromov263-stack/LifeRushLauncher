@@ -36,6 +36,8 @@ public class MainActivity extends Activity {
     private ImageView logoImage;
     private Server selectedServer;
     private List<Server> servers = new ArrayList<>();
+    private TextView dataStatus;
+    private TextView dataChooseButton;
 
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
@@ -212,12 +214,7 @@ public class MainActivity extends Activity {
             return;
         }
         if (!GameDataInstaller.isInstalled(this)) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Нужны игровые файлы")
-                    .setMessage("Сначала установи файлы GTA:SA из своей легальной копии. Нажми «УСТАНОВИТЬ ИГРУ» и выбери распакованную папку, где есть models/gta3.img и data/handling.cfg.")
-                    .setPositiveButton("УСТАНОВИТЬ", (d, w) -> chooseGameFolder())
-                    .setNegativeButton("ОТМЕНА", null)
-                    .show();
+            showDataScreen();
             return;
         }
 
@@ -239,6 +236,67 @@ public class MainActivity extends Activity {
         installButton.setText(GameDataInstaller.isInstalled(this)
                 ? "ИГРОВЫЕ ФАЙЛЫ УСТАНОВЛЕНЫ  ✓"
                 : "УСТАНОВИТЬ ИГРУ");
+    }
+
+    private void showDataScreen() {
+        FrameLayout screen = new FrameLayout(this);
+        screen.setBackgroundColor(0xFF111719);
+        ImageView bg = new ImageView(this);
+        bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        Bitmap customBackground = decodeScaledImage(new File(getFilesDir(), "launcher_background.img"));
+        if (customBackground != null) bg.setImageBitmap(customBackground);
+        screen.addView(bg, new FrameLayout.LayoutParams(-1, -1));
+
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setPadding(dp(28), dp(24), dp(28), dp(24));
+        panel.setBackground(shape(0xE6171C20, 20, 0x6677DDB5));
+
+        ImageView mark = new ImageView(this);
+        Bitmap customLogo = decodeScaledImage(new File(getFilesDir(), "launcher_logo.img"));
+        if (customLogo != null) {
+            mark.setImageBitmap(customLogo);
+            mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            panel.addView(mark, new LinearLayout.LayoutParams(dp(190), dp(76)));
+        }
+
+        TextView heading = makeText("УСТАНОВКА ИГРОВЫХ ФАЙЛОВ", 20);
+        heading.setTypeface(null, Typeface.BOLD);
+        panel.addView(heading);
+
+        TextView explanation = makeText("Загрузка GTA-файлов из репозитория не настроена: исходный пакет игры нельзя автоматически распространять без прав. Если у тебя уже есть совместимые файлы, выбери их папку — лаунчер скопирует её.", 13);
+        explanation.setTextColor(0xFFD4DADD);
+        explanation.setPadding(0, dp(12), 0, dp(16));
+        panel.addView(explanation, new LinearLayout.LayoutParams(dp(440), -2));
+
+        ProgressBar progress = new ProgressBar(this);
+        progress.setIndeterminate(true);
+        panel.addView(progress, new LinearLayout.LayoutParams(dp(220), dp(8)));
+
+        dataStatus = makeText("Ожидание выбора папки", 12);
+        dataStatus.setTextColor(0xFFB8C6C1);
+        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, -2);
+        statusParams.topMargin = dp(12);
+        panel.addView(dataStatus, statusParams);
+
+        dataChooseButton = makeText("ВЫБРАТЬ ПАПКУ С ФАЙЛАМИ", 14);
+        dataChooseButton.setTypeface(null, Typeface.BOLD);
+        dataChooseButton.setBackground(shape(0xFF168B60, 16, 0xCCFFFFFF));
+        LinearLayout.LayoutParams chooseParams = new LinearLayout.LayoutParams(dp(300), dp(52));
+        chooseParams.topMargin = dp(20);
+        panel.addView(dataChooseButton, chooseParams);
+        dataChooseButton.setOnClickListener(v -> chooseGameFolder());
+
+        TextView back = makeText("НАЗАД В ЛАУНЧЕР", 12);
+        back.setTextColor(0xFFCED8D4);
+        LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(dp(220), dp(42));
+        backParams.topMargin = dp(8);
+        panel.addView(back, backParams);
+        back.setOnClickListener(v -> setContentView(root));
+
+        screen.addView(panel, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        setContentView(screen);
     }
 
     private void showAppearanceOptions() {
@@ -343,13 +401,22 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {
                 // The selected tree is copied immediately; persisted access is optional.
             }
-            installButton.setText("КОПИРОВАНИЕ ФАЙЛОВ...");
-            installButton.setEnabled(false);
+            if (dataStatus != null) dataStatus.setText("Копирование файлов… не закрывай экран");
+            if (dataChooseButton != null) {
+                dataChooseButton.setText("КОПИРОВАНИЕ…");
+                dataChooseButton.setEnabled(false);
+            }
+            if (installButton != null) installButton.setEnabled(false);
             GameDataInstaller.importFolder(this, uri, (installed, message) -> {
-                installButton.setEnabled(true);
+                if (installButton != null) installButton.setEnabled(true);
+                if (dataChooseButton != null) {
+                    dataChooseButton.setEnabled(true);
+                    dataChooseButton.setText(installed ? "ФАЙЛЫ УСТАНОВЛЕНЫ ✓" : "ПОВТОРИТЬ ВЫБОР ПАПКИ");
+                }
                 updateGameDataStatus();
+                if (dataStatus != null) dataStatus.setText(message);
                 new AlertDialog.Builder(this)
-                        .setTitle(installed ? "УСТАНОВКА ЗАВЕРШЕНА" : "ПРОВЕРКА ФАЙЛОВ")
+                        .setTitle(installed ? "УСТАНОВКА ЗАВЕРШЕНА" : "НЕ УДАЛОСЬ ПРОВЕРИТЬ ФАЙЛЫ")
                         .setMessage(message)
                         .setPositiveButton("ОК", null)
                         .show();
