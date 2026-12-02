@@ -20,7 +20,7 @@ function json(res, status, value) {
   res.end(JSON.stringify(value));
 }
 
-function packageInfo() {
+async function packageInfo() {
   if (process.env.ALLOW_REDISTRIBUTION !== "YES") {
     throw new Error("Redistribution permission has not been explicitly confirmed");
   }
@@ -28,46 +28,37 @@ function packageInfo() {
   const stat = fs.statSync(packageFile);
   if (!stat.isFile() || stat.size <= 0) throw new Error("Package file is missing or empty");
   const hash = crypto.createHash("sha256");
-  const data = fs.readFileSync(packageFile);
-  return { size: stat.size, sha256: hash.update(data).digest("hex") };
+  for await (const chunk of fs.createReadStream(packageFile)) hash.update(chunk);
+  return { size: stat.size, sha256: hash.digest("hex") };
 }
 
 const server = http.createServer((req, res) => {
   if (req.method !== "GET") return json(res, 405, { error: "method_not_allowed" });
   if (req.url === "/health") {
-    try {
-      const info = packageInfo();
-      return json(res, 200, { status: "ready", version, size: info.size });
-    } catch (e) {
-      return json(res, 503, { status: "not_configured", reason: e.message });
-    }
+    packageInfo().then(info => json(res, 200, { status: "ready", version, size: info.size }))
+      .catch(e => json(res, 503, { status: "not_configured", reason: e.message }));
+    return;
   }
   if (req.url === "/manifest.json") {
-    try {
-      const info = packageInfo();
-      return json(res, 200, {
-        version,
-        url: baseUrl + "/game-package.zip",
-        size: info.size,
-        sha256: info.sha256
-      });
-    } catch (e) {
-      return json(res, 503, { error: "package_not_configured", reason: e.message });
-    }
+    packageInfo().then(info => json(res, 200, {
+      version,
+      url: baseUrl + "/game-package.zip",
+      size: info.size,
+      sha256: info.sha256
+    })).catch(e => json(res, 503, { error: "package_not_configured", reason: e.message }));
+    return;
   }
   if (req.url === "/game-package.zip") {
-    try {
-      packageInfo();
+    packageInfo().then(() => {
       res.writeHead(200, {
         "Content-Type": "application/zip",
         "Content-Length": fs.statSync(packageFile).size,
         "Cache-Control": "public, max-age=300",
         "X-Content-Type-Options": "nosniff"
       });
-      return fs.createReadStream(packageFile).pipe(res);
-    } catch (e) {
-      return json(res, 503, { error: "package_not_configured", reason: e.message });
-    }
+      fs.createReadStream(packageFile).pipe(res);
+    }).catch(e => json(res, 503, { error: "package_not_configured", reason: e.message }));
+    return;
   }
   return json(res, 404, { error: "not_found" });
 });
