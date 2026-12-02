@@ -42,3 +42,11 @@ The upstream repository contains an MIT license with the copyright notice `Copyr
 ## Current status
 
 The current branch compiles the upstream Java game Activity/resources as part of `:samp-client` and declares `com.samp.mobile.game.SAMP`. The launcher home screen contains no appearance-customization or game-install buttons. PLAY opens a second screen with the same saved background; that screen contains game-data import and the game launch control. Import copies user-selected game files into the app-specific directory used by `WarMedia` and performs a basic file-presence check. The app icon is a new built-in Life Rush mark. The setup screen automatically downloads four CC0 Kenney visual assets for its background and preview gallery. This is separate from the GTA:SA game-data requirement; the proprietary game package is not downloaded or bundled. This is not yet a verified playable client: the required data layout and integrity have not been tested with the native engine, the upstream `SAMP` Activity does not visibly consume the launcher extras, and no real-device launch or CRMP protocol test has passed. Do not treat the APK as a finished game launcher.
+
+
+## Game-package download infrastructure (prepared, not yet live)
+
+- Added `GamePackageDownloader`: HTTPS-only manifest and archive download, exact-size and SHA-256 verification, bounded ZIP extraction, and ZIP path-traversal protection.
+- Added `distribution/server.js`: a minimal Node.js package endpoint exposing `/health`, `/manifest.json`, and `/game-package.zip`. It computes SHA-256 as a stream and refuses to serve a package unless the operator explicitly sets `ALLOW_REDISTRIBUTION=YES`.
+- Added `distribution/README.md` and a manifest example describing deployment and package layout.
+- **No GTA:SA/CRMP package or live download URL is included.** The server intentionally returns HTTP 503 until the owner supplies a package they have the right to redistribute and configures HTTPS hosting. The Android downloader is infrastructure code; the current setup screen still uses the local-folder import flow until a real manifest endpoint and compatible package are available.
