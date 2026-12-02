@@ -130,6 +130,10 @@ public final class GamePackageDownloader {
             c.disconnect();
             throw new IllegalStateException("Сервер ответил HTTP " + status);
         }
+        if (!"https".equalsIgnoreCase(c.getURL().getProtocol())) {
+            c.disconnect();
+            throw new SecurityException("CDN перенаправил запрос на небезопасный HTTP-адрес");
+        }
         return c;
     }
 
