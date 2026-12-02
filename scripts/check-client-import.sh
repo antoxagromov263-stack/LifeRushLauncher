@@ -60,7 +60,7 @@ grep -Fq 'Intent.ACTION_OPEN_DOCUMENT_TREE' app/src/main/java/com/example/liferu
 grep -Fq 'launcher_logo.img' app/src/main/java/com/example/liferushlauncher/MainActivity.java
 grep -Fq 'launcher_background.img' app/src/main/java/com/example/liferushlauncher/MainActivity.java
 grep -Fq 'private void showDataScreen()' app/src/main/java/com/example/liferushlauncher/MainActivity.java
-grep -Fq 'dataProgress.setVisibility(View.VISIBLE)' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'private void showDownloadProgressScreen()' app/src/main/java/com/example/liferushlauncher/MainActivity.java
 test -f app/src/main/res/drawable/ic_launcher.xml
 grep -Fq 'android:icon="@drawable/ic_launcher"' app/src/main/AndroidManifest.xml
 grep -Fq ":samp-client" settings.gradle
@@ -99,7 +99,9 @@ echo "Client pin, license, Java game sources/resources, PLAY entry point, ABI na
 # Launcher home is intentionally clean: Play opens the dedicated setup/game screen.
 grep -Fq 'play.setOnClickListener(v -> showDataScreen())' app/src/main/java/com/example/liferushlauncher/MainActivity.java
 grep -Fq 'private void showDataScreen()' app/src/main/java/com/example/liferushlauncher/MainActivity.java
-grep -Fq 'enterGameButton.setOnClickListener(v -> launchGame())' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'НЕТ, ЗАКРЫТЬ' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'ДА, ЗАГРУЗИТЬ' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'private void showDownloadFinishedScreen' app/src/main/java/com/example/liferushlauncher/MainActivity.java
 if grep -Fq 'customize.setOnClickListener' app/src/main/java/com/example/liferushlauncher/MainActivity.java; then
   echo "Launcher home must not expose the appearance/customization button."
   exit 1
@@ -109,8 +111,12 @@ if grep -Fq 'installButton.setOnClickListener' app/src/main/java/com/example/lif
   exit 1
 fi
 
-# The Play screen must reuse the home screen background and must not show Kenney previews.
-grep -Fq 'bg.setImageDrawable(backgroundImage.getDrawable())' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+# The Play/update screens intentionally use a plain dark background without wallpaper.
+grep -Fq 'screen.setBackgroundColor(0xFF101416)' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+if grep -Fq 'bg.setImageDrawable(backgroundImage.getDrawable())' app/src/main/java/com/example/liferushlauncher/MainActivity.java; then
+  echo "The Play/update screen must not reuse a wallpaper image."
+  exit 1
+fi
 if grep -Fq 'CC0AssetInstaller.ensureInstalled(this' app/src/main/java/com/example/liferushlauncher/MainActivity.java; then
   echo "The Play screen must not replace the launcher background with CC0 preview art."
   exit 1
@@ -122,7 +128,8 @@ fi
 
 # CDN download is wired into the Play setup screen and configured per build.
 grep -Fq 'GamePackageDownloader.download(this, manifestUrl' app/src/main/java/com/example/liferushlauncher/MainActivity.java
-grep -Fq 'СКАЧАТЬ ИГРОВЫЕ ФАЙЛЫ С CDN' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'ДА, ЗАГРУЗИТЬ' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'Скачано: ' app/src/main/java/com/example/liferushlauncher/GamePackageDownloader.java
 grep -Fq 'BuildConfig.GAME_MANIFEST_URL' app/src/main/java/com/example/liferushlauncher/MainActivity.java
 grep -Fq "buildConfigField 'String', 'GAME_MANIFEST_URL'" app/build.gradle
 grep -Fq 'buildConfig true' app/build.gradle
