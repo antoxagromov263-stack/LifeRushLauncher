@@ -12,6 +12,11 @@ android {
         targetSdk 35
         versionCode 1
         versionName '1.0'
+        def manifestUrl = (project.findProperty('LIFERUSH_GAME_MANIFEST_URL') ?: '').toString()
+        buildConfigField 'String', 'GAME_MANIFEST_URL', '"' + manifestUrl.replace('\\', '\\\\').replace('"', '\\"') + '"'
+    }
+    buildFeatures {
+        buildConfig true
     }
 }
 
