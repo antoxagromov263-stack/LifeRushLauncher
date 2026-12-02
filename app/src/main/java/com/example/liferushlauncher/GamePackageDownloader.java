@@ -199,7 +199,11 @@ public final class GamePackageDownloader {
         }
     }
 
-    private static String formatMegabytes(long bytes) {\n        return String.format(Locale.ROOT, "%.2f", bytes / (1024.0 * 1024.0));\n    }\n\n    private static String sha256(File file) throws Exception {
+    private static String formatMegabytes(long bytes) {
+        return String.format(Locale.ROOT, "%.2f", bytes / (1024.0 * 1024.0));
+    }
+
+    private static String sha256(File file) throws Exception {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         try (InputStream in = new FileInputStream(file)) {
             byte[] buffer = new byte[64 * 1024];
