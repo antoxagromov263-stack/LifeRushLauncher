@@ -446,7 +446,6 @@ public class MainActivity extends Activity {
                 dataChooseButton.setText("КОПИРОВАНИЕ…");
                 dataChooseButton.setEnabled(false);
             }
-            if (installButton != null) installButton.setEnabled(false);
             GameDataInstaller.importFolder(this, uri, (installed, message) -> {
                 if (dataProgress != null) dataProgress.setVisibility(View.GONE);
                 if (dataChooseButton != null) {
