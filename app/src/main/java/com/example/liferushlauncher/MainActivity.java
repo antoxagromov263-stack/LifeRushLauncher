@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
     private List<Server> servers = new ArrayList<>();
     private TextView dataStatus;
     private TextView dataChooseButton;
+    private TextView downloadButton;
+    private boolean packageDownloadRunning;
     private TextView enterGameButton;
     private ProgressBar dataProgress;
 
@@ -247,31 +249,42 @@ public class MainActivity extends Activity {
         heading.setTypeface(null, Typeface.BOLD);
         panel.addView(heading);
 
-        TextView explanation = makeText("Загрузка GTA-файлов из репозитория не настроена: исходный пакет игры нельзя автоматически распространять без прав. Если у тебя уже есть совместимые файлы, выбери их папку — лаунчер скопирует её.", 13);
+        TextView explanation = makeText("Сначала проверь наличие обновлений на CDN. Лаунчер скачает пакет, проверит размер и SHA-256, распакует его и проверит обязательные файлы. Если CDN ещё не настроен, ниже будет показана причина.", 13);
         explanation.setTextColor(0xFFD4DADD);
         explanation.setPadding(0, dp(12), 0, dp(16));
         panel.addView(explanation, new LinearLayout.LayoutParams(dp(440), -2));
 
-        dataProgress = new ProgressBar(this);
-        dataProgress.setIndeterminate(true);
+        dataProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        dataProgress.setMax(100);
+        dataProgress.setProgress(0);
+        dataProgress.setIndeterminate(false);
         dataProgress.setVisibility(View.GONE);
-        panel.addView(dataProgress, new LinearLayout.LayoutParams(dp(220), dp(8)));
+        panel.addView(dataProgress, new LinearLayout.LayoutParams(dp(300), dp(10)));
 
-        dataStatus = makeText("Ожидание выбора папки", 12);
+        dataStatus = makeText(GameDataInstaller.isInstalled(this)
+                ? "Игровые файлы уже установлены."
+                : (BuildConfig.GAME_MANIFEST_URL.isEmpty()
+                    ? "CDN не настроен: в сборку не добавлен адрес manifest.json."
+                    : "Готово к загрузке с CDN."), 12);
         dataStatus.setTextColor(0xFFB8C6C1);
         LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, -2);
         statusParams.topMargin = dp(12);
         panel.addView(dataStatus, statusParams);
 
-        dataChooseButton = makeText("ВЫБРАТЬ ПАПКУ С ФАЙЛАМИ", 14);
+        downloadButton = makeText("СКАЧАТЬ ИГРОВЫЕ ФАЙЛЫ С CDN", 14);
+        downloadButton.setTypeface(null, Typeface.BOLD);
+        downloadButton.setBackground(shape(0xFF168B60, 16, 0xCCFFFFFF));
+        LinearLayout.LayoutParams downloadParams = new LinearLayout.LayoutParams(dp(300), dp(52));
+        downloadParams.topMargin = dp(20);
+        panel.addView(downloadButton, downloadParams);
+        downloadButton.setOnClickListener(v -> downloadGamePackage());
+
+        dataChooseButton = makeText("ИМПОРТИРОВАТЬ ИЗ ПАПКИ", 12);
         dataChooseButton.setTypeface(null, Typeface.BOLD);
-        dataChooseButton.setBackground(shape(0xFF168B60, 16, 0xCCFFFFFF));
-        LinearLayout.LayoutParams chooseParams = new LinearLayout.LayoutParams(dp(300), dp(52));
-        chooseParams.topMargin = dp(20);
+        dataChooseButton.setBackground(shape(0xFF45494D, 16, 0x66FFFFFF));
+        LinearLayout.LayoutParams chooseParams = new LinearLayout.LayoutParams(dp(300), dp(44));
+        chooseParams.topMargin = dp(8);
         panel.addView(dataChooseButton, chooseParams);
-        dataChooseButton.setText(GameDataInstaller.isInstalled(this)
-                ? "ИГРОВЫЕ ФАЙЛЫ УСТАНОВЛЕНЫ ✓"
-                : "УСТАНОВИТЬ ИГРОВЫЕ ФАЙЛЫ");
         dataChooseButton.setOnClickListener(v -> chooseGameFolder());
 
         enterGameButton = makeText("ЗАПУСТИТЬ ИГРУ  ▶", 16);
@@ -294,6 +307,55 @@ public class MainActivity extends Activity {
         screen.addView(panel, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         setContentView(screen);
 
+    }
+
+    private void downloadGamePackage() {
+        String manifestUrl = BuildConfig.GAME_MANIFEST_URL;
+        if (manifestUrl == null || manifestUrl.trim().isEmpty()) {
+            dataStatus.setText("CDN пока не подключён: нет публичного HTTPS-адреса manifest.json.");
+            new AlertDialog.Builder(this)
+                    .setTitle("CDN НЕ НАСТРОЕН")
+                    .setMessage("Экран загрузки уже подключён. Для реального скачивания нужен адрес CDN с разрешённым игровым пакетом и manifest.json. В этой сборке адрес не задан, поэтому загрузка не стартует.")
+                    .setPositiveButton("ОК", null)
+                    .show();
+            return;
+        }
+        if (packageDownloadRunning) return;
+        packageDownloadRunning = true;
+        dataProgress.setVisibility(View.VISIBLE);
+        dataProgress.setIndeterminate(false);
+        dataProgress.setProgress(0);
+        downloadButton.setEnabled(false);
+        dataChooseButton.setEnabled(false);
+        dataStatus.setText("Подключение к CDN…");
+        GamePackageDownloader.download(this, manifestUrl, new GamePackageDownloader.Callback() {
+            @Override
+            public void onProgress(int percent, String message) {
+                if (isFinishing() || isDestroyed()) return;
+                dataProgress.setProgress(percent);
+                dataStatus.setText(message);
+            }
+
+            @Override
+            public void onFinished(boolean success, String message) {
+                packageDownloadRunning = false;
+                if (isFinishing() || isDestroyed()) return;
+                dataProgress.setVisibility(View.GONE);
+                downloadButton.setEnabled(true);
+                dataChooseButton.setEnabled(true);
+                dataStatus.setText(message);
+                downloadButton.setText(success ? "ПАКЕТ УСТАНОВЛЕН ✓" : "ПОВТОРИТЬ ЗАГРУЗКУ");
+                enterGameButton.setEnabled(success || GameDataInstaller.isInstalled(MainActivity.this));
+                enterGameButton.setAlpha(enterGameButton.isEnabled() ? 1f : 0.45f);
+                if (!success) {
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle("ЗАГРУЗКА НЕ ЗАВЕРШЕНА")
+                            .setMessage(message)
+                            .setPositiveButton("ОК", null)
+                            .show();
+                }
+            }
+        });
     }
 
     private void showAppearanceOptions() {
