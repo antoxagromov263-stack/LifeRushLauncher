@@ -217,96 +217,159 @@ public class MainActivity extends Activity {
     }
 
     private void showDataScreen() {
+        // Plain dark screen: deliberately no wallpaper or image background.
         FrameLayout screen = new FrameLayout(this);
-        screen.setBackgroundColor(0xFF111719);
-        ImageView bg = new ImageView(this);
-        bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        // Reuse the exact same background drawable currently shown on the home screen.
-        if (backgroundImage != null && backgroundImage.getDrawable() != null) {
-            bg.setImageDrawable(backgroundImage.getDrawable());
-        } else {
-            Bitmap savedBackground = decodeScaledImage(
-                    new File(getFilesDir(), "launcher_background.img"));
-            if (savedBackground != null) bg.setImageBitmap(savedBackground);
-        }
-        screen.addView(bg, new FrameLayout.LayoutParams(-1, -1));
+        screen.setBackgroundColor(0xFF101416);
 
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setGravity(Gravity.CENTER);
-        panel.setPadding(dp(28), dp(24), dp(28), dp(24));
-        panel.setBackground(shape(0xE6171C20, 20, 0x6677DDB5));
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER);
+        content.setPadding(dp(28), dp(28), dp(28), dp(28));
 
-        ImageView mark = new ImageView(this);
-        Bitmap customLogo = decodeScaledImage(new File(getFilesDir(), "launcher_logo.img"));
-        if (customLogo != null) {
-            mark.setImageBitmap(customLogo);
-            mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            panel.addView(mark, new LinearLayout.LayoutParams(dp(190), dp(76)));
-        }
-
-        TextView heading = makeText("УСТАНОВКА ИГРОВЫХ ФАЙЛОВ", 20);
+        TextView heading = makeText("ОБНОВЛЕНИЕ ИГРЫ", 23);
         heading.setTypeface(null, Typeface.BOLD);
-        panel.addView(heading);
+        content.addView(heading);
 
-        TextView explanation = makeText("Сначала проверь наличие обновлений на CDN. Лаунчер скачает пакет, проверит размер и SHA-256, распакует его и проверит обязательные файлы. Если CDN ещё не настроен, ниже будет показана причина.", 13);
-        explanation.setTextColor(0xFFD4DADD);
-        explanation.setPadding(0, dp(12), 0, dp(16));
-        panel.addView(explanation, new LinearLayout.LayoutParams(dp(440), -2));
+        TextView explanation = makeText(
+                "Проверь наличие обновлений на CDN. Лаунчер проверит размер пакета и SHA-256, затем распакует и проверит игровые файлы.",
+                15);
+        explanation.setTextColor(0xFFD8DEDF);
+        explanation.setPadding(0, dp(18), 0, dp(22));
+        content.addView(explanation, new LinearLayout.LayoutParams(dp(520), -2));
+
+        dataStatus = makeText(GameDataInstaller.isInstalled(this)
+                ? "Игровые файлы уже установлены."
+                : (BuildConfig.GAME_MANIFEST_URL.isEmpty()
+                    ? "CDN пока не подключён: нет HTTPS-адреса manifest.json."
+                    : "Проверить наличие обновления на CDN?"), 14);
+        dataStatus.setTextColor(0xFFB8C6C1);
+        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(dp(520), -2);
+        statusParams.topMargin = dp(8);
+        content.addView(dataStatus, statusParams);
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams actionsParams = new LinearLayout.LayoutParams(-1, -2);
+        actionsParams.topMargin = dp(34);
+        content.addView(actions, actionsParams);
+
+        TextView close = makeText("НЕТ, ЗАКРЫТЬ", 15);
+        close.setTypeface(null, Typeface.BOLD);
+        close.setBackground(shape(0xFF202629, 10, 0xFF8A9295));
+        LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(dp(220), dp(58));
+        closeParams.rightMargin = dp(18);
+        actions.addView(close, closeParams);
+        close.setOnClickListener(v -> setContentView(root));
+
+        TextView confirm = makeText("ДА, ЗАГРУЗИТЬ", 15);
+        confirm.setTypeface(null, Typeface.BOLD);
+        confirm.setBackground(shape(0xFFB9472E, 10, 0xFFE6E6E6));
+        actions.addView(confirm, new LinearLayout.LayoutParams(dp(220), dp(58)));
+        confirm.setOnClickListener(v -> downloadGamePackage());
+
+        TextView importFiles = makeText("ИМПОРТИРОВАТЬ ИЗ ПАПКИ", 12);
+        importFiles.setTextColor(0xFFBFC8CA);
+        LinearLayout.LayoutParams importParams = new LinearLayout.LayoutParams(dp(260), dp(42));
+        importParams.topMargin = dp(18);
+        content.addView(importFiles, importParams);
+        importFiles.setOnClickListener(v -> chooseGameFolder());
+
+        if (GameDataInstaller.isInstalled(this)) {
+            TextView launch = makeText("ЗАПУСТИТЬ ИГРУ  ▶", 15);
+            launch.setTypeface(null, Typeface.BOLD);
+            launch.setBackground(shape(0xFF168B60, 10, 0xCCFFFFFF));
+            LinearLayout.LayoutParams launchParams = new LinearLayout.LayoutParams(dp(260), dp(52));
+            launchParams.topMargin = dp(12);
+            content.addView(launch, launchParams);
+            launch.setOnClickListener(v -> launchGame());
+        }
+
+        screen.addView(content, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(screen);
+    }
+
+    private void showDownloadProgressScreen() {
+        FrameLayout screen = new FrameLayout(this);
+        screen.setBackgroundColor(0xFF101416);
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER);
+        content.setPadding(dp(32), dp(24), dp(32), dp(24));
+
+        TextView brand = makeText("KRANIN STUDIO", 38);
+        brand.setTypeface(null, Typeface.BOLD);
+        brand.setTextColor(0xFFE9E9E9);
+        content.addView(brand);
+
+        TextView subtitle = makeText("Загрузка файлов игры...", 17);
+        subtitle.setTextColor(0xFFD8DEDF);
+        LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(-1, -2);
+        subtitleParams.topMargin = dp(24);
+        content.addView(subtitle, subtitleParams);
+
+        dataStatus = makeText("Подключение к CDN...", 14);
+        dataStatus.setTextColor(0xFFBFC8CA);
+        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, -2);
+        statusParams.topMargin = dp(10);
+        content.addView(dataStatus, statusParams);
 
         dataProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         dataProgress.setMax(100);
         dataProgress.setProgress(0);
         dataProgress.setIndeterminate(false);
-        dataProgress.setVisibility(View.GONE);
-        panel.addView(dataProgress, new LinearLayout.LayoutParams(dp(300), dp(10)));
+        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(-1, dp(10));
+        progressParams.topMargin = dp(18);
+        content.addView(dataProgress, progressParams);
 
-        dataStatus = makeText(GameDataInstaller.isInstalled(this)
-                ? "Игровые файлы уже установлены."
-                : (BuildConfig.GAME_MANIFEST_URL.isEmpty()
-                    ? "CDN не настроен: в сборку не добавлен адрес manifest.json."
-                    : "Готово к загрузке с CDN."), 12);
-        dataStatus.setTextColor(0xFFB8C6C1);
-        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, -2);
-        statusParams.topMargin = dp(12);
-        panel.addView(dataStatus, statusParams);
+        TextView note = makeText("Не закрывай лаунчер до завершения загрузки и проверки файлов.", 12);
+        note.setTextColor(0xFF8D999D);
+        LinearLayout.LayoutParams noteParams = new LinearLayout.LayoutParams(-1, -2);
+        noteParams.topMargin = dp(14);
+        content.addView(note, noteParams);
 
-        downloadButton = makeText("СКАЧАТЬ ИГРОВЫЕ ФАЙЛЫ С CDN", 14);
-        downloadButton.setTypeface(null, Typeface.BOLD);
-        downloadButton.setBackground(shape(0xFF168B60, 16, 0xCCFFFFFF));
-        LinearLayout.LayoutParams downloadParams = new LinearLayout.LayoutParams(dp(300), dp(52));
-        downloadParams.topMargin = dp(20);
-        panel.addView(downloadButton, downloadParams);
-        downloadButton.setOnClickListener(v -> downloadGamePackage());
-
-        dataChooseButton = makeText("ИМПОРТИРОВАТЬ ИЗ ПАПКИ", 12);
-        dataChooseButton.setTypeface(null, Typeface.BOLD);
-        dataChooseButton.setBackground(shape(0xFF45494D, 16, 0x66FFFFFF));
-        LinearLayout.LayoutParams chooseParams = new LinearLayout.LayoutParams(dp(300), dp(44));
-        chooseParams.topMargin = dp(8);
-        panel.addView(dataChooseButton, chooseParams);
-        dataChooseButton.setOnClickListener(v -> chooseGameFolder());
-
-        enterGameButton = makeText("ЗАПУСТИТЬ ИГРУ  ▶", 16);
-        enterGameButton.setTypeface(null, Typeface.BOLD);
-        enterGameButton.setBackground(shape(0xFF168B60, 16, 0xCCFFFFFF));
-        LinearLayout.LayoutParams enterParams = new LinearLayout.LayoutParams(dp(300), dp(52));
-        enterParams.topMargin = dp(10);
-        panel.addView(enterGameButton, enterParams);
-        enterGameButton.setEnabled(GameDataInstaller.isInstalled(this));
-        enterGameButton.setAlpha(enterGameButton.isEnabled() ? 1f : 0.45f);
-        enterGameButton.setOnClickListener(v -> launchGame());
-
-        TextView back = makeText("НАЗАД В ЛАУНЧЕР", 12);
-        back.setTextColor(0xFFCED8D4);
-        LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(dp(220), dp(42));
-        backParams.topMargin = dp(8);
-        panel.addView(back, backParams);
-        back.setOnClickListener(v -> setContentView(root));
-
-        screen.addView(panel, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        screen.addView(content, new FrameLayout.LayoutParams(-1, -1));
         setContentView(screen);
+    }
 
+    private void showDownloadFinishedScreen(boolean success, String message) {
+        FrameLayout screen = new FrameLayout(this);
+        screen.setBackgroundColor(0xFF101416);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER);
+        content.setPadding(dp(28), dp(24), dp(28), dp(24));
+
+        TextView heading = makeText(success ? "ЗАГРУЗКА ЗАВЕРШЕНА" : "ОШИБКА ЗАГРУЗКИ", 22);
+        heading.setTypeface(null, Typeface.BOLD);
+        content.addView(heading);
+
+        TextView status = makeText(message, 14);
+        status.setTextColor(0xFFD0D8DA);
+        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(dp(500), -2);
+        statusParams.topMargin = dp(18);
+        content.addView(status, statusParams);
+
+        if (success || GameDataInstaller.isInstalled(this)) {
+            TextView launch = makeText("ЗАПУСТИТЬ ИГРУ  ▶", 15);
+            launch.setTypeface(null, Typeface.BOLD);
+            launch.setBackground(shape(0xFF168B60, 10, 0xCCFFFFFF));
+            LinearLayout.LayoutParams launchParams = new LinearLayout.LayoutParams(dp(260), dp(56));
+            launchParams.topMargin = dp(28);
+            content.addView(launch, launchParams);
+            launch.setOnClickListener(v -> launchGame());
+        }
+
+        TextView back = makeText("НАЗАД", 13);
+        back.setTextColor(0xFFD0D8DA);
+        LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(dp(220), dp(44));
+        backParams.topMargin = dp(12);
+        content.addView(back, backParams);
+        back.setOnClickListener(v -> showDataScreen());
+
+        screen.addView(content, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(screen);
     }
 
     private void downloadGamePackage() {
@@ -315,45 +378,27 @@ public class MainActivity extends Activity {
             dataStatus.setText("CDN пока не подключён: нет публичного HTTPS-адреса manifest.json.");
             new AlertDialog.Builder(this)
                     .setTitle("CDN НЕ НАСТРОЕН")
-                    .setMessage("Экран загрузки уже подключён. Для реального скачивания нужен адрес CDN с разрешённым игровым пакетом и manifest.json. В этой сборке адрес не задан, поэтому загрузка не стартует.")
+                    .setMessage("Для загрузки нужен рабочий HTTPS-адрес manifest.json и опубликованный пакет игровых файлов. Сейчас адрес не задан, поэтому загрузка не начнётся.")
                     .setPositiveButton("ОК", null)
                     .show();
             return;
         }
         if (packageDownloadRunning) return;
         packageDownloadRunning = true;
-        dataProgress.setVisibility(View.VISIBLE);
-        dataProgress.setIndeterminate(false);
-        dataProgress.setProgress(0);
-        downloadButton.setEnabled(false);
-        dataChooseButton.setEnabled(false);
-        dataStatus.setText("Подключение к CDN…");
+        showDownloadProgressScreen();
         GamePackageDownloader.download(this, manifestUrl, new GamePackageDownloader.Callback() {
             @Override
             public void onProgress(int percent, String message) {
                 if (isFinishing() || isDestroyed()) return;
-                dataProgress.setProgress(percent);
-                dataStatus.setText(message);
+                if (dataProgress != null) dataProgress.setProgress(percent);
+                if (dataStatus != null) dataStatus.setText(message);
             }
 
             @Override
             public void onFinished(boolean success, String message) {
                 packageDownloadRunning = false;
                 if (isFinishing() || isDestroyed()) return;
-                dataProgress.setVisibility(View.GONE);
-                downloadButton.setEnabled(true);
-                dataChooseButton.setEnabled(true);
-                dataStatus.setText(message);
-                downloadButton.setText(success ? "ПАКЕТ УСТАНОВЛЕН ✓" : "ПОВТОРИТЬ ЗАГРУЗКУ");
-                enterGameButton.setEnabled(success || GameDataInstaller.isInstalled(MainActivity.this));
-                enterGameButton.setAlpha(enterGameButton.isEnabled() ? 1f : 0.45f);
-                if (!success) {
-                    new AlertDialog.Builder(MainActivity.this)
-                            .setTitle("ЗАГРУЗКА НЕ ЗАВЕРШЕНА")
-                            .setMessage(message)
-                            .setPositiveButton("ОК", null)
-                            .show();
-                }
+                showDownloadFinishedScreen(success, message);
             }
         });
     }
