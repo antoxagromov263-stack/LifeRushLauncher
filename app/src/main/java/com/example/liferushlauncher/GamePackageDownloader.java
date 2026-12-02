@@ -153,7 +153,7 @@ public final class GamePackageDownloader {
                 }
                 out.write(buffer, 0, count);
                 int progress = (int) Math.min(88, total * 88 / expectedSize);
-                postProgress(callback, progress, "Скачивание: " + (total * 100 / expectedSize) + "%");
+                postProgress(callback, progress, "Скачано: " + formatMegabytes(total) + " МБ из " + formatMegabytes(expectedSize) + " МБ");
             }
             out.flush();
             file.getFD().sync();
@@ -199,7 +199,7 @@ public final class GamePackageDownloader {
         }
     }
 
-    private static String sha256(File file) throws Exception {
+    private static String formatMegabytes(long bytes) {\n        return String.format(Locale.ROOT, "%.2f", bytes / (1024.0 * 1024.0));\n    }\n\n    private static String sha256(File file) throws Exception {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         try (InputStream in = new FileInputStream(file)) {
             byte[] buffer = new byte[64 * 1024];
