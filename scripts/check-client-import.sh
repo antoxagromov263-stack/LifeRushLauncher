@@ -119,3 +119,11 @@ if grep -Fq 'assetGallery' app/src/main/java/com/example/liferushlauncher/MainAc
   echo "The Play screen must not show the Kenney asset gallery."
   exit 1
 fi
+
+# CDN download is wired into the Play setup screen and configured per build.
+grep -Fq 'GamePackageDownloader.download(this, manifestUrl' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'СКАЧАТЬ ИГРОВЫЕ ФАЙЛЫ С CDN' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq 'BuildConfig.GAME_MANIFEST_URL' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+grep -Fq "buildConfigField 'String', 'GAME_MANIFEST_URL'" app/build.gradle
+grep -Fq 'buildConfig true' app/build.gradle
+grep -Fq 'CDN перенаправил запрос на небезопасный HTTP-адрес' app/src/main/java/com/example/liferushlauncher/GamePackageDownloader.java
