@@ -39,8 +39,6 @@ public class MainActivity extends Activity {
     private TextView dataChooseButton;
     private TextView enterGameButton;
     private ProgressBar dataProgress;
-    private TextView assetStatus;
-    private LinearLayout assetGallery;
 
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
@@ -221,11 +219,13 @@ public class MainActivity extends Activity {
         screen.setBackgroundColor(0xFF111719);
         ImageView bg = new ImageView(this);
         bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        Bitmap customBackground = decodeScaledImage(new File(getFilesDir(), "launcher_background.img"));
-        if (customBackground != null) bg.setImageBitmap(customBackground);
-        else {
-            Bitmap freeBackground = decodeScaledImage(CC0AssetInstaller.getBackground(this));
-            if (freeBackground != null) bg.setImageBitmap(freeBackground);
+        // Reuse the exact same background drawable currently shown on the home screen.
+        if (backgroundImage != null && backgroundImage.getDrawable() != null) {
+            bg.setImageDrawable(backgroundImage.getDrawable());
+        } else {
+            Bitmap savedBackground = decodeScaledImage(
+                    new File(getFilesDir(), "launcher_background.img"));
+            if (savedBackground != null) bg.setImageBitmap(savedBackground);
         }
         screen.addView(bg, new FrameLayout.LayoutParams(-1, -1));
 
@@ -263,26 +263,6 @@ public class MainActivity extends Activity {
         statusParams.topMargin = dp(12);
         panel.addView(dataStatus, statusParams);
 
-        assetStatus = makeText("Подготовка бесплатного оформления…", 10);
-        assetStatus.setTextColor(0xFF9FB8AE);
-        LinearLayout.LayoutParams assetParams = new LinearLayout.LayoutParams(-1, -2);
-        assetParams.topMargin = dp(6);
-        panel.addView(assetStatus, assetParams);
-
-        assetGallery = new LinearLayout(this);
-        assetGallery.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams galleryParams = new LinearLayout.LayoutParams(-1, dp(68));
-        galleryParams.topMargin = dp(8);
-        panel.addView(assetGallery, galleryParams);
-        for (int i = 0; i < 3; i++) {
-            ImageView preview = new ImageView(this);
-            preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(dp(64), dp(64));
-            previewParams.leftMargin = dp(8);
-            previewParams.rightMargin = dp(8);
-            assetGallery.addView(preview, previewParams);
-        }
-
         dataChooseButton = makeText("ВЫБРАТЬ ПАПКУ С ФАЙЛАМИ", 14);
         dataChooseButton.setTypeface(null, Typeface.BOLD);
         dataChooseButton.setBackground(shape(0xFF168B60, 16, 0xCCFFFFFF));
@@ -314,28 +294,6 @@ public class MainActivity extends Activity {
         screen.addView(panel, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         setContentView(screen);
 
-        dataProgress.setVisibility(View.VISIBLE);
-        CC0AssetInstaller.ensureInstalled(this, (success, backgroundFile, message) -> {
-            if (isFinishing() || isDestroyed()) return;
-            dataProgress.setVisibility(View.GONE);
-            if (assetStatus != null) {
-                assetStatus.setText(success
-                        ? "Бесплатные CC0-ассеты Kenney загружены"
-                        : "Не удалось загрузить CC0-оформление: " + message);
-            }
-            if (customBackground == null) {
-                Bitmap downloaded = decodeScaledImage(backgroundFile);
-                if (downloaded != null) bg.setImageBitmap(downloaded);
-            }
-            if (assetGallery != null) {
-                String[] names = {"house1.png", "treePalm.png", "cloud1.png"};
-                for (int i = 0; i < assetGallery.getChildCount(); i++) {
-                    File art = new File(new File(getFilesDir(), "cc0-assets"), names[i]);
-                    Bitmap bitmap = decodeScaledImage(art);
-                    if (bitmap != null) ((ImageView) assetGallery.getChildAt(i)).setImageBitmap(bitmap);
-                }
-            }
-        });
     }
 
     private void showAppearanceOptions() {
