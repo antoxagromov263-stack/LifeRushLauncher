@@ -108,3 +108,14 @@ if grep -Fq 'installButton.setOnClickListener' app/src/main/java/com/example/lif
   echo "Game installation must only be available from the Play second screen."
   exit 1
 fi
+
+# The Play screen must reuse the home screen background and must not show Kenney previews.
+grep -Fq 'bg.setImageDrawable(backgroundImage.getDrawable())' app/src/main/java/com/example/liferushlauncher/MainActivity.java
+if grep -Fq 'CC0AssetInstaller.ensureInstalled(this' app/src/main/java/com/example/liferushlauncher/MainActivity.java; then
+  echo "The Play screen must not replace the launcher background with CC0 preview art."
+  exit 1
+fi
+if grep -Fq 'assetGallery' app/src/main/java/com/example/liferushlauncher/MainActivity.java; then
+  echo "The Play screen must not show the Kenney asset gallery."
+  exit 1
+fi
