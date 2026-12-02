@@ -50,3 +50,11 @@ The current branch compiles the upstream Java game Activity/resources as part of
 - Added `distribution/server.js`: a minimal Node.js package endpoint exposing `/health`, `/manifest.json`, and `/game-package.zip`. It computes SHA-256 as a stream and refuses to serve a package unless the operator explicitly sets `ALLOW_REDISTRIBUTION=YES`.
 - Added `distribution/README.md` and a manifest example describing deployment and package layout.
 - **No GTA:SA/CRMP package or live download URL is included.** The server intentionally returns HTTP 503 until the owner supplies a package they have the right to redistribute and configures HTTPS hosting. The Android downloader is infrastructure code; the current setup screen still uses the local-folder import flow until a real manifest endpoint and compatible package are available.
+
+## CDN download flow
+
+- The second screen offers a CDN download action before the optional folder-import fallback.
+- The APK reads the HTTPS manifest endpoint from the Gradle project property `LIFERUSH_GAME_MANIFEST_URL`, exposed as `BuildConfig.GAME_MANIFEST_URL`.
+- Build with `./gradlew assembleDebug -PLIFERUSH_GAME_MANIFEST_URL=https://your-cdn.example/manifest.json`.
+- The downloader validates manifest size and SHA-256, rejects non-HTTPS redirects, limits ZIP expansion, blocks ZIP path traversal, and only enables the game launch action after the existing basic file checks pass.
+- No live CDN endpoint or proprietary GTA:SA package is included. Until a build points to a live manifest for a package the distributor is authorized to serve, the screen explicitly reports that CDN is not configured.
