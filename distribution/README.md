@@ -32,3 +32,12 @@ The ZIP must contain the files in the exact directory structure expected by the 
 ## Current status
 
 No game package is included or configured. No download URL is published by this repository. The server deliberately returns HTTP 503 until a package file, HTTPS base URL, and explicit redistribution confirmation are provided. This prevents the launcher from pretending that an empty or unrelated archive is a valid game cache.
+
+## CDN deployment
+
+The package service can sit behind a CDN in front of an HTTPS origin. Configure the CDN to cache `/game-package.zip` briefly (the origin sends `Cache-Control: public, max-age=300`) and bypass cache for `/manifest.json` (the origin sends `Cache-Control: no-store`). Use HTTPS from client to CDN and from CDN to origin; do not replace ZIP responses with HTML error pages.
+
+Set the Android build property to the public manifest URL:
+`./gradlew assembleDebug -PLIFERUSH_GAME_MANIFEST_URL=https://cdn.your-domain.example/manifest.json`
+
+The manifest must contain the actual ZIP byte size and SHA-256. Do not enable redistribution unless the package owner has documented rights to distribute every included file.
