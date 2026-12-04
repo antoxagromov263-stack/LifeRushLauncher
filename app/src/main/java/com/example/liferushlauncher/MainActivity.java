@@ -69,111 +69,178 @@ public class MainActivity extends Activity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                         | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(0xFF151719);
+        // Dark scenic fallback. A custom landscape image can be selected in Settings.
+        android.graphics.drawable.GradientDrawable scene = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF101A2D, 0xFF263044, 0xFF49382B, 0xFF171B20});
+        root.setBackground(scene);
 
         backgroundImage = new ImageView(this);
         backgroundImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
         root.addView(backgroundImage, new FrameLayout.LayoutParams(-1, -1));
 
-        LinearLayout nickBox = new LinearLayout(this);
-        nickBox.setOrientation(LinearLayout.VERTICAL);
-        nickBox.setPadding(dp(14), dp(8), dp(14), dp(8));
-        nickBox.setBackground(shape(0xDD303336, 12, 0x55777777));
+        // Subtle dark overlay keeps labels readable over any selected wallpaper.
+        View shade = new View(this);
+        shade.setBackgroundColor(0x44000000);
+        root.addView(shade, new FrameLayout.LayoutParams(-1, -1));
 
-        TextView caption = makeText("ИГРОВОЙ НИК", 10);
-        caption.setGravity(Gravity.LEFT);
-        caption.setTextColor(0xFFBBBBBB);
-        nickBox.addView(caption);
+        TextView telegram = makeText("➤", 27);
+        telegram.setBackgroundColor(Color.TRANSPARENT);
+        FrameLayout.LayoutParams tg = new FrameLayout.LayoutParams(dp(54), dp(54), Gravity.TOP | Gravity.LEFT);
+        tg.setMargins(dp(22), dp(16), 0, 0);
+        root.addView(telegram, tg);
+        telegram.setOnClickListener(v -> Toast.makeText(this, "Telegram проекта", Toast.LENGTH_SHORT).show());
+
+        LinearLayout topActions = new LinearLayout(this);
+        topActions.setOrientation(LinearLayout.HORIZONTAL);
+        topActions.setGravity(Gravity.CENTER);
+        String[] topIcons = {"☏", "⚙", "⇥"};
+        for (int i = 0; i < topIcons.length; i++) {
+            final int action = i;
+            TextView icon = makeText(topIcons[i], 27);
+            icon.setBackgroundColor(Color.TRANSPARENT);
+            LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(58), dp(54));
+            ip.leftMargin = dp(12);
+            topActions.addView(icon, ip);
+            icon.setOnClickListener(v -> {
+                if (action == 1) showAppearanceOptions();
+                else if (action == 0) new AlertDialog.Builder(this).setMessage("Поддержка проекта").setPositiveButton("ОК", null).show();
+                else new AlertDialog.Builder(this).setTitle("Выход").setMessage("Закрыть лаунчер?")
+                        .setNegativeButton("ОТМЕНА", null)
+                        .setPositiveButton("ВЫЙТИ", (d, w) -> finish()).show();
+            });
+        }
+        FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
+        top.setMargins(0, dp(14), dp(28), 0);
+        root.addView(topActions, top);
+
+        // Character selector on the left.
+        LinearLayout characterPanel = new LinearLayout(this);
+        characterPanel.setOrientation(LinearLayout.VERTICAL);
+        characterPanel.setPadding(dp(14), dp(12), dp(14), dp(12));
+        characterPanel.setBackground(shape(0x884A4A4A, 12, 0x66FFFFFF));
+        TextView characterTitle = makeText("Выбор персонажа", 16);
+        characterTitle.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        characterPanel.addView(characterTitle);
 
         nickname = new EditText(this);
         nickname.setSingleLine(true);
+        nickname.setText("Testik_One");
         nickname.setTextColor(Color.WHITE);
-        nickname.setHintTextColor(0xFF999999);
-        nickname.setHint("Введите ник");
-        nickname.setTextSize(15);
-        nickname.setPadding(0, 0, 0, 0);
-        nickname.setBackgroundColor(Color.TRANSPARENT);
-        nickBox.addView(nickname, new LinearLayout.LayoutParams(-1, dp(36)));
+        nickname.setHintTextColor(0xFFDDDDDD);
+        nickname.setTextSize(17);
+        nickname.setPadding(dp(12), 0, dp(12), 0);
+        nickname.setBackground(shape(0x66777777, 10, 0x55FFFFFF));
+        LinearLayout.LayoutParams nickParams = new LinearLayout.LayoutParams(-1, dp(52));
+        nickParams.topMargin = dp(12);
+        characterPanel.addView(nickname, nickParams);
 
-        FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(
-                dp(230), dp(76), Gravity.TOP | Gravity.LEFT);
-        np.setMargins(dp(24), dp(42), 0, 0);
-        root.addView(nickBox, np);
+        LinearLayout accountActions = new LinearLayout(this);
+        accountActions.setOrientation(LinearLayout.HORIZONTAL);
+        TextView create = makeText("+ Создать", 15);
+        create.setTypeface(null, Typeface.BOLD);
+        create.setBackground(shape(0xFF20A85A, 10, 0x552FFFFFF));
+        TextView add = makeText("↗ Добавить аккаунт", 14);
+        add.setTypeface(null, Typeface.BOLD);
+        add.setBackground(shape(0xFF287BB8, 10, 0x55FFFFFF));
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, dp(52), 1);
+        ap.rightMargin = dp(8);
+        accountActions.addView(create, ap);
+        accountActions.addView(add, new LinearLayout.LayoutParams(0, dp(52), 1));
+        LinearLayout.LayoutParams accountParams = new LinearLayout.LayoutParams(-1, -2);
+        accountParams.topMargin = dp(12);
+        characterPanel.addView(accountActions, accountParams);
+        create.setOnClickListener(v -> {
+            nickname.setText("");
+            nickname.requestFocus();
+            Toast.makeText(this, "Введи ник нового персонажа", Toast.LENGTH_SHORT).show();
+        });
+        add.setOnClickListener(v -> Toast.makeText(this, "Добавление аккаунта", Toast.LENGTH_SHORT).show());
 
-        LinearLayout socials = new LinearLayout(this);
-        socials.setOrientation(LinearLayout.HORIZONTAL);
-        socials.setGravity(Gravity.CENTER);
-        String[] names = {"VK", "TG", "DC"};
-        for (String name : names) {
-            TextView social = makeText(name, 14);
-            social.setTypeface(null, Typeface.BOLD);
-            social.setBackground(shape(0xFF34383B, 10, 0x66777777));
-            LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(dp(48), dp(48));
-            sp.rightMargin = dp(10);
-            socials.addView(social, sp);
-        }
-        FrameLayout.LayoutParams socialParams = new FrameLayout.LayoutParams(
-                -2, -2, Gravity.LEFT | Gravity.BOTTOM);
-        socialParams.setMargins(dp(24), 0, 0, dp(24));
-        root.addView(socials, socialParams);
+        FrameLayout.LayoutParams characterPos = new FrameLayout.LayoutParams(dp(360), -2,
+                Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        characterPos.setMargins(dp(44), dp(10), 0, dp(30));
+        root.addView(characterPanel, characterPos);
 
-        LinearLayout logo = new LinearLayout(this);
-        logo.setOrientation(LinearLayout.VERTICAL);
-        logo.setGravity(Gravity.CENTER);
+        // Center character placeholder; the game client supplies the real 3D character in-game.
+        TextView avatar = makeText("♟", 150);
+        avatar.setTextColor(0x99FFFFFF);
+        avatar.setShadowLayer(dp(12), 0, dp(5), 0xAA000000);
+        FrameLayout.LayoutParams avatarPos = new FrameLayout.LayoutParams(dp(220), dp(300),
+                Gravity.CENTER);
+        avatarPos.leftMargin = dp(40);
+        root.addView(avatar, avatarPos);
 
-        logoImage = new ImageView(this);
-        logoImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        logoImage.setAdjustViewBounds(true);
-        logoImage.setMaxHeight(dp(88));
-        logo.addView(logoImage, new LinearLayout.LayoutParams(dp(220), dp(88)));
+        // Right-side character statistics.
+        LinearLayout stats = new LinearLayout(this);
+        stats.setOrientation(LinearLayout.VERTICAL);
+        stats.setPadding(dp(12), dp(8), dp(12), dp(8));
+        TextView level = makeText("▢ 10  УРОВЕНЬ", 22);
+        level.setTypeface(null, Typeface.BOLD);
+        level.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        stats.addView(level);
+        TextView family = makeText("Семья", 17);
+        family.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, dp(42));
+        fp.topMargin = dp(12);
+        stats.addView(family, fp);
+        TextView cashTitle = makeText("Наличные", 17);
+        cashTitle.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, dp(34));
+        cp.topMargin = dp(8);
+        stats.addView(cashTitle, cp);
+        TextView cash = makeText("1 000 000 ₽", 21);
+        cash.setTypeface(null, Typeface.BOLD);
+        cash.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        stats.addView(cash);
+        FrameLayout.LayoutParams statsPos = new FrameLayout.LayoutParams(dp(260), -2,
+                Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        statsPos.setMargins(0, 0, dp(54), dp(12));
+        root.addView(stats, statsPos);
 
-        TextView subtitle = makeText("ТВОЯ ИГРА. ТВОИ ПРАВИЛА.", 11);
-        subtitle.setTextColor(0xFFDDDDDD);
-        logo.addView(subtitle);
-
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
-        lp.leftMargin = dp(100);
-        lp.rightMargin = dp(245);
-        root.addView(logo, lp);
-
-        LinearLayout controls = new LinearLayout(this);
-        controls.setOrientation(LinearLayout.VERTICAL);
-        controls.setGravity(Gravity.CENTER);
-
-        serverButton = makeText("ЗАГРУЗКА СЕРВЕРОВ...", 14);
+        // Server selector bottom-left.
+        LinearLayout serverPanel = new LinearLayout(this);
+        serverPanel.setOrientation(LinearLayout.HORIZONTAL);
+        serverPanel.setGravity(Gravity.CENTER_VERTICAL);
+        serverPanel.setPadding(dp(12), dp(8), dp(18), dp(8));
+        serverPanel.setBackground(shape(0x99303030, 10, 0x55FFFFFF));
+        TextView swap = makeText("⇄", 26);
+        serverPanel.addView(swap, new LinearLayout.LayoutParams(dp(48), dp(52)));
+        LinearLayout serverText = new LinearLayout(this);
+        serverText.setOrientation(LinearLayout.VERTICAL);
+        TextView serverCaption = makeText("Сервер", 12);
+        serverCaption.setGravity(Gravity.LEFT);
+        serverButton = makeText("ЗАГРУЗКА СЕРВЕРОВ...", 17);
         serverButton.setTypeface(null, Typeface.BOLD);
-        serverButton.setBackground(shape(0xDD45494D, 16, 0x66FFFFFF));
-        serverButton.setElevation(dp(4));
-        controls.addView(serverButton, new LinearLayout.LayoutParams(dp(230), dp(52)));
+        serverButton.setGravity(Gravity.LEFT);
+        serverButton.setBackgroundColor(Color.TRANSPARENT);
+        serverText.addView(serverCaption);
+        serverText.addView(serverButton);
+        serverPanel.addView(serverText);
+        FrameLayout.LayoutParams serverPos = new FrameLayout.LayoutParams(dp(330), dp(78),
+                Gravity.LEFT | Gravity.BOTTOM);
+        serverPos.setMargins(dp(44), 0, 0, dp(42));
+        root.addView(serverPanel, serverPos);
+        serverPanel.setOnClickListener(v -> showServers());
         serverButton.setOnClickListener(v -> showServers());
 
-        TextView play = makeText("▶  ИГРАТЬ", 19);
+        // Large red Play button, matching the reference composition.
+        TextView play = makeText("ИГРАТЬ", 25);
         play.setTypeface(null, Typeface.BOLD);
-        GradientDrawable glass = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xAAFFFFFF, 0x663DDBA0, 0xCC168B60});
-        glass.setCornerRadius(dp(35));
-        glass.setStroke(dp(2), 0xCCFFFFFF);
-        play.setBackground(glass);
-        play.setElevation(dp(9));
-        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(dp(230), dp(66));
-        pp.topMargin = dp(13);
-        controls.addView(play, pp);
+        play.setBackground(shape(0xFFE92B12, 24, 0xFFFF9B83));
+        play.setElevation(dp(8));
+        FrameLayout.LayoutParams playPos = new FrameLayout.LayoutParams(dp(300), dp(112),
+                Gravity.RIGHT | Gravity.BOTTOM);
+        playPos.setMargins(0, 0, dp(72), dp(42));
+        root.addView(play, playPos);
         play.setOnClickListener(v -> showDataScreen());
-
-        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(
-                -2, -2, Gravity.RIGHT | Gravity.BOTTOM);
-        cp.setMargins(0, 0, dp(26), dp(24));
-        root.addView(controls, cp);
 
         setContentView(root);
         applySavedAppearance();
-        updateGameDataStatus();
         loadServerList();
     }
 
