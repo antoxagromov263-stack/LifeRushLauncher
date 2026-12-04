@@ -76,6 +76,13 @@ public final class GamePackageDownloader {
                 }
                 extractSafely(archive, staging);
 
+                // Reject incomplete or incorrectly structured archives before touching
+                // the existing game directory. This prevents a bad package from
+                // partially overwriting a previously working installation.
+                if (!GameDataInstaller.isInstalledAt(staging)) {
+                    throw new IllegalStateException("В архиве не найдены обязательные файлы models/gta3.img и data/handling.cfg");
+                }
+
                 File target = GameDataInstaller.getGameDirectory(app);
                 if (!target.exists() && !target.mkdirs()) {
                     throw new IllegalStateException("Не удалось создать папку игры");
@@ -83,7 +90,7 @@ public final class GamePackageDownloader {
                 copyTree(staging, target);
                 deleteRecursively(staging);
                 if (!GameDataInstaller.isInstalled(app)) {
-                    throw new IllegalStateException("Пакет скачан, но обязательные файлы клиента не найдены");
+                    throw new IllegalStateException("После установки обязательные игровые файлы не прошли проверку");
                 }
                 ok = true;
                 message = "Пакет проверен и установлен.";
