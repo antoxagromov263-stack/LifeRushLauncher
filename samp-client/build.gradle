@@ -86,6 +86,29 @@ def prepareClientJniLibs = tasks.register('prepareClientJniLibs', Sync) {
  * committed file is named playertablist.h. Android CI runs on Linux, so
  * normalize that filename before CMake configures either ABI.
  */
+// Configure the embedded native SA-MP client to connect to the server selected for this launcher.
+def configureCrmpServer = tasks.register('configureCrmpServer') {
+    dependsOn(normalizeClientHeaderCase)
+    doLast {
+        def serverHeader = file('../client/sa-mp-mobile/app/src/main/cpp/samp/servers.h')
+        if (!serverHeader.exists()) {
+            throw new GradleException("Missing native server configuration: " + serverHeader)
+        }
+        def configured = serverHeader.getText('UTF-8')
+        configured = configured.replaceAll(/#define SERVER_HOST_1 "[^"]*"/, '#define SERVER_HOST_1 "178.130.53.117"')
+        configured = configured.replaceAll(/#define SERVER_HOST_2 "[^"]*"/, '#define SERVER_HOST_2 "178.130.53.117"')
+        configured = configured.replaceAll(/#define SERVER_HOST_3 "[^"]*"/, '#define SERVER_HOST_3 "178.130.53.117"')
+        configured = configured.replaceAll(/#define SERVER_HOST_4 "[^"]*"/, '#define SERVER_HOST_4 "178.130.53.117"')
+        configured = configured.replaceAll(/#define SERVER_HOST_TEST "[^"]*"/, '#define SERVER_HOST_TEST "178.130.53.117"')
+        configured = configured.replaceAll(/#define SERVER_PORT_1 [0-9]+/, '#define SERVER_PORT_1 1609')
+        configured = configured.replaceAll(/#define SERVER_PORT_2 [0-9]+/, '#define SERVER_PORT_2 1609')
+        configured = configured.replaceAll(/#define SERVER_PORT_3 [0-9]+/, '#define SERVER_PORT_3 1609')
+        configured = configured.replaceAll(/#define SERVER_PORT_4 [0-9]+/, '#define SERVER_PORT_4 1609')
+        configured = configured.replaceAll(/#define SERVER_PORT_TEST [0-9]+/, '#define SERVER_PORT_TEST 1609')
+        serverHeader.setText(configured, 'UTF-8')
+    }
+}
+
 def normalizeClientHeaderCase = tasks.register('normalizeClientHeaderCase') {
     doLast {
         def guiDir = file('../client/sa-mp-mobile/app/src/main/cpp/samp/gui/samp_widgets')
@@ -138,7 +161,7 @@ tasks.configureEach { task ->
     if (taskName.contains('configurecmake') ||
         taskName.contains('buildcmake') ||
         taskName.contains('externalnativebuild')) {
-        task.dependsOn(normalizeClientHeaderCase)
+        task.dependsOn(configureCrmpServer)
     }
     if (taskName.contains('mergedebugjnilibfolders') ||
         taskName.contains('mergereleasejnilibfolders')) {
