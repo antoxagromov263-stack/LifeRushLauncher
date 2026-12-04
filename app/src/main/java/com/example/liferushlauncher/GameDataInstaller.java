@@ -29,7 +29,11 @@ public final class GameDataInstaller {
     }
 
     public static boolean isInstalled(Context context) {
-        File root = getGameDirectory(context);
+        return isInstalledAt(getGameDirectory(context));
+    }
+
+    /** Basic sentinel-file check against an arbitrary directory, including an extracted staging tree. */
+    public static boolean isInstalledAt(File root) {
         File modelInModels = new File(root, "models/gta3.img");
         File modelAtRoot = new File(root, "gta3.img");
         File handling = new File(root, "data/handling.cfg");
