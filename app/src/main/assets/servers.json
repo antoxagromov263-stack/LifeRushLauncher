@@ -1,10 +1,6 @@
 [
   {
-    "name": "Server 1",
-    "address": "play.example.com"
-  },
-  {
-    "name": "Server 2",
-    "address": "mc.example.com"
+    "name": "LifeRush CRMP",
+    "address": "178.130.53.117:1609"
   }
 ]
