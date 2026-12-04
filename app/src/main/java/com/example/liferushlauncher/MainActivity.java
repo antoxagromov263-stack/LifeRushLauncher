@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
         accountActions.setOrientation(LinearLayout.HORIZONTAL);
         TextView create = makeText("+ Создать", 15);
         create.setTypeface(null, Typeface.BOLD);
-        create.setBackground(shape(0xFF20A85A, 10, 0x552FFFFFF));
+        create.setBackground(shape(0xFF20A85A, 10, 0x55FFFFFF));
         TextView add = makeText("↗ Добавить аккаунт", 14);
         add.setTypeface(null, Typeface.BOLD);
         add.setBackground(shape(0xFF287BB8, 10, 0x55FFFFFF));
@@ -161,16 +161,16 @@ public class MainActivity extends Activity {
         });
         add.setOnClickListener(v -> Toast.makeText(this, "Добавление аккаунта", Toast.LENGTH_SHORT).show());
 
-        FrameLayout.LayoutParams characterPos = new FrameLayout.LayoutParams(dp(360), -2,
+        FrameLayout.LayoutParams characterPos = new FrameLayout.LayoutParams(dp(300), -2,
                 Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        characterPos.setMargins(dp(44), dp(10), 0, dp(30));
+        characterPos.setMargins(dp(24), dp(10), 0, dp(24));
         root.addView(characterPanel, characterPos);
 
         // Center character placeholder; the game client supplies the real 3D character in-game.
         TextView avatar = makeText("♟", 150);
         avatar.setTextColor(0x99FFFFFF);
         avatar.setShadowLayer(dp(12), 0, dp(5), 0xAA000000);
-        FrameLayout.LayoutParams avatarPos = new FrameLayout.LayoutParams(dp(220), dp(300),
+        FrameLayout.LayoutParams avatarPos = new FrameLayout.LayoutParams(dp(170), dp(260),
                 Gravity.CENTER);
         avatarPos.leftMargin = dp(40);
         root.addView(avatar, avatarPos);
@@ -197,9 +197,9 @@ public class MainActivity extends Activity {
         cash.setTypeface(null, Typeface.BOLD);
         cash.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
         stats.addView(cash);
-        FrameLayout.LayoutParams statsPos = new FrameLayout.LayoutParams(dp(260), -2,
+        FrameLayout.LayoutParams statsPos = new FrameLayout.LayoutParams(dp(210), -2,
                 Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        statsPos.setMargins(0, 0, dp(54), dp(12));
+        statsPos.setMargins(0, 0, dp(24), dp(12));
         root.addView(stats, statsPos);
 
         // Server selector bottom-left.
@@ -223,7 +223,7 @@ public class MainActivity extends Activity {
         serverPanel.addView(serverText);
         FrameLayout.LayoutParams serverPos = new FrameLayout.LayoutParams(dp(330), dp(78),
                 Gravity.LEFT | Gravity.BOTTOM);
-        serverPos.setMargins(dp(44), 0, 0, dp(42));
+        serverPos.setMargins(dp(24), 0, 0, dp(24));
         root.addView(serverPanel, serverPos);
         serverPanel.setOnClickListener(v -> showServers());
         serverButton.setOnClickListener(v -> showServers());
@@ -233,9 +233,9 @@ public class MainActivity extends Activity {
         play.setTypeface(null, Typeface.BOLD);
         play.setBackground(shape(0xFFE92B12, 24, 0xFFFF9B83));
         play.setElevation(dp(8));
-        FrameLayout.LayoutParams playPos = new FrameLayout.LayoutParams(dp(300), dp(112),
+        FrameLayout.LayoutParams playPos = new FrameLayout.LayoutParams(dp(250), dp(88),
                 Gravity.RIGHT | Gravity.BOTTOM);
-        playPos.setMargins(0, 0, dp(72), dp(42));
+        playPos.setMargins(0, 0, dp(28), dp(24));
         root.addView(play, playPos);
         play.setOnClickListener(v -> showDataScreen());
 
