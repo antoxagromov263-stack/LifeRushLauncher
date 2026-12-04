@@ -88,10 +88,10 @@ public class MainActivity extends Activity {
         shade.setBackgroundColor(0x44000000);
         root.addView(shade, new FrameLayout.LayoutParams(-1, -1));
 
-        TextView telegram = makeText("➤", 27);
+        TextView telegram = makeText("➤", 22);
         telegram.setBackgroundColor(Color.TRANSPARENT);
-        FrameLayout.LayoutParams tg = new FrameLayout.LayoutParams(dp(54), dp(54), Gravity.TOP | Gravity.LEFT);
-        tg.setMargins(dp(22), dp(16), 0, 0);
+        FrameLayout.LayoutParams tg = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.LEFT);
+        tg.setMargins(dp(18), dp(12), 0, 0);
         root.addView(telegram, tg);
         telegram.setOnClickListener(v -> Toast.makeText(this, "Telegram проекта", Toast.LENGTH_SHORT).show());
 
@@ -101,10 +101,10 @@ public class MainActivity extends Activity {
         String[] topIcons = {"☏", "⚙", "⇥"};
         for (int i = 0; i < topIcons.length; i++) {
             final int action = i;
-            TextView icon = makeText(topIcons[i], 27);
+            TextView icon = makeText(topIcons[i], 22);
             icon.setBackgroundColor(Color.TRANSPARENT);
-            LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(58), dp(54));
-            ip.leftMargin = dp(12);
+            LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(42), dp(42));
+            ip.leftMargin = dp(8);
             topActions.addView(icon, ip);
             icon.setOnClickListener(v -> {
                 if (action == 1) showAppearanceOptions();
@@ -115,15 +115,15 @@ public class MainActivity extends Activity {
             });
         }
         FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
-        top.setMargins(0, dp(14), dp(28), 0);
+        top.setMargins(0, dp(10), dp(20), 0);
         root.addView(topActions, top);
 
         // Character selector on the left.
         LinearLayout characterPanel = new LinearLayout(this);
         characterPanel.setOrientation(LinearLayout.VERTICAL);
-        characterPanel.setPadding(dp(14), dp(12), dp(14), dp(12));
+        characterPanel.setPadding(dp(10), dp(8), dp(10), dp(8));
         characterPanel.setBackground(shape(0x884A4A4A, 12, 0x66FFFFFF));
-        TextView characterTitle = makeText("Выбор персонажа", 16);
+        TextView characterTitle = makeText("Выбор персонажа", 14);
         characterTitle.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
         characterPanel.addView(characterTitle);
 
@@ -132,27 +132,27 @@ public class MainActivity extends Activity {
         nickname.setText("Testik_One");
         nickname.setTextColor(Color.WHITE);
         nickname.setHintTextColor(0xFFDDDDDD);
-        nickname.setTextSize(17);
-        nickname.setPadding(dp(12), 0, dp(12), 0);
+        nickname.setTextSize(15);
+        nickname.setPadding(dp(10), 0, dp(10), 0);
         nickname.setBackground(shape(0x66777777, 10, 0x55FFFFFF));
-        LinearLayout.LayoutParams nickParams = new LinearLayout.LayoutParams(-1, dp(52));
-        nickParams.topMargin = dp(12);
+        LinearLayout.LayoutParams nickParams = new LinearLayout.LayoutParams(-1, dp(44));
+        nickParams.topMargin = dp(8);
         characterPanel.addView(nickname, nickParams);
 
         LinearLayout accountActions = new LinearLayout(this);
         accountActions.setOrientation(LinearLayout.HORIZONTAL);
-        TextView create = makeText("+ Создать", 15);
+        TextView create = makeText("+ Создать", 13);
         create.setTypeface(null, Typeface.BOLD);
         create.setBackground(shape(0xFF20A85A, 10, 0x55FFFFFF));
-        TextView add = makeText("↗ Добавить аккаунт", 14);
+        TextView add = makeText("↗ Добавить аккаунт", 12);
         add.setTypeface(null, Typeface.BOLD);
         add.setBackground(shape(0xFF287BB8, 10, 0x55FFFFFF));
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, dp(52), 1);
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, dp(40), 1);
         ap.rightMargin = dp(8);
         accountActions.addView(create, ap);
         accountActions.addView(add, new LinearLayout.LayoutParams(0, dp(52), 1));
         LinearLayout.LayoutParams accountParams = new LinearLayout.LayoutParams(-1, -2);
-        accountParams.topMargin = dp(12);
+        accountParams.topMargin = dp(8);
         characterPanel.addView(accountActions, accountParams);
         create.setOnClickListener(v -> {
             nickname.setText("");
@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
         });
         add.setOnClickListener(v -> Toast.makeText(this, "Добавление аккаунта", Toast.LENGTH_SHORT).show());
 
-        FrameLayout.LayoutParams characterPos = new FrameLayout.LayoutParams(dp(300), -2,
+        FrameLayout.LayoutParams characterPos = new FrameLayout.LayoutParams(dp(270), -2,
                 Gravity.LEFT | Gravity.CENTER_VERTICAL);
         characterPos.setMargins(dp(24), dp(10), 0, dp(24));
         root.addView(characterPanel, characterPos);
@@ -179,25 +179,25 @@ public class MainActivity extends Activity {
         LinearLayout stats = new LinearLayout(this);
         stats.setOrientation(LinearLayout.VERTICAL);
         stats.setPadding(dp(12), dp(8), dp(12), dp(8));
-        TextView level = makeText("▢ 10  УРОВЕНЬ", 22);
+        TextView level = makeText("▢ 1  УРОВЕНЬ", 20);
         level.setTypeface(null, Typeface.BOLD);
         level.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
         stats.addView(level);
-        TextView family = makeText("Семья", 17);
+        TextView family = makeText("Семья", 15);
         family.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, dp(42));
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, dp(28));
         fp.topMargin = dp(12);
         stats.addView(family, fp);
-        TextView cashTitle = makeText("Наличные", 17);
+        TextView cashTitle = makeText("Наличные", 15);
         cashTitle.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, dp(34));
         cp.topMargin = dp(8);
         stats.addView(cashTitle, cp);
-        TextView cash = makeText("1 000 000 ₽", 21);
+        TextView cash = makeText("0 ₽", 18);
         cash.setTypeface(null, Typeface.BOLD);
         cash.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
         stats.addView(cash);
-        FrameLayout.LayoutParams statsPos = new FrameLayout.LayoutParams(dp(210), -2,
+        FrameLayout.LayoutParams statsPos = new FrameLayout.LayoutParams(dp(180), -2,
                 Gravity.RIGHT | Gravity.CENTER_VERTICAL);
         statsPos.setMargins(0, 0, dp(24), dp(12));
         root.addView(stats, statsPos);
@@ -208,20 +208,20 @@ public class MainActivity extends Activity {
         serverPanel.setGravity(Gravity.CENTER_VERTICAL);
         serverPanel.setPadding(dp(12), dp(8), dp(18), dp(8));
         serverPanel.setBackground(shape(0x99303030, 10, 0x55FFFFFF));
-        TextView swap = makeText("⇄", 26);
-        serverPanel.addView(swap, new LinearLayout.LayoutParams(dp(48), dp(52)));
+        TextView swap = makeText("⇄", 22);
+        serverPanel.addView(swap, new LinearLayout.LayoutParams(dp(38), dp(44)));
         LinearLayout serverText = new LinearLayout(this);
         serverText.setOrientation(LinearLayout.VERTICAL);
-        TextView serverCaption = makeText("Сервер", 12);
+        TextView serverCaption = makeText("Сервер", 11);
         serverCaption.setGravity(Gravity.LEFT);
-        serverButton = makeText("ЗАГРУЗКА СЕРВЕРОВ...", 17);
+        serverButton = makeText("ЗАГРУЗКА СЕРВЕРОВ...", 14);
         serverButton.setTypeface(null, Typeface.BOLD);
         serverButton.setGravity(Gravity.LEFT);
         serverButton.setBackgroundColor(Color.TRANSPARENT);
         serverText.addView(serverCaption);
         serverText.addView(serverButton);
         serverPanel.addView(serverText);
-        FrameLayout.LayoutParams serverPos = new FrameLayout.LayoutParams(dp(330), dp(78),
+        FrameLayout.LayoutParams serverPos = new FrameLayout.LayoutParams(dp(270), dp(64),
                 Gravity.LEFT | Gravity.BOTTOM);
         serverPos.setMargins(dp(24), 0, 0, dp(24));
         root.addView(serverPanel, serverPos);
@@ -229,13 +229,13 @@ public class MainActivity extends Activity {
         serverButton.setOnClickListener(v -> showServers());
 
         // Large red Play button, matching the reference composition.
-        TextView play = makeText("ИГРАТЬ", 25);
+        TextView play = makeText("ИГРАТЬ", 21);
         play.setTypeface(null, Typeface.BOLD);
-        play.setBackground(shape(0xFFE92B12, 24, 0xFFFF9B83));
-        play.setElevation(dp(8));
-        FrameLayout.LayoutParams playPos = new FrameLayout.LayoutParams(dp(250), dp(88),
+        play.setBackground(shape(0xFFE92B12, 18, 0xFFFF9B83));
+        play.setElevation(dp(4));
+        FrameLayout.LayoutParams playPos = new FrameLayout.LayoutParams(dp(190), dp(72),
                 Gravity.RIGHT | Gravity.BOTTOM);
-        playPos.setMargins(0, 0, dp(28), dp(24));
+        playPos.setMargins(0, 0, dp(24), dp(24));
         root.addView(play, playPos);
         play.setOnClickListener(v -> showDataScreen());
 
